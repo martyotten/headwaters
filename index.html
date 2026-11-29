@@ -26,153 +26,229 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+<script>document.documentElement.classList.add("js")</script>
 <style>
-*{box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{margin:0;font-family:Inter,system-ui,sans-serif;color:#10262E;background:#fff;line-height:1.6}
-h1,h2,h3{font-family:'Space Grotesk',Inter,sans-serif;font-weight:600;margin:0;line-height:1.1;color:#0B2630}
-p{margin:0}
-a{color:#1A6B5E}a:hover{color:#0F4F45}
-.wrap{max-width:1200px;margin:0 auto;padding:0 32px}
-.skip{position:absolute;left:-999px;top:8px;background:#fff;color:#0B2630;padding:8px 14px;border-radius:6px;z-index:10}
-.skip:focus{left:16px}
-.dark{background:#0B2630;color:#fff}
-.dark h1,.dark h2,.dark h3{color:#fff}
-.dark .lead,.dark .muted{color:#C3D4D8}
-.tint{background:#F2F6F6}
-section{padding:104px 0}
-.eyebrow{font-size:14px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:#1A6B5E;margin-bottom:16px}
-.dark .eyebrow{color:#7FD1BF}
-.head{max-width:760px;margin-bottom:48px}
-.head h2{font-size:clamp(32px,4vw,44px);margin-bottom:16px}
-.lead{font-size:18px;color:#4A6168}
-.muted{color:#4A6168}
-header .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;padding-top:22px;padding-bottom:22px}
-.logo{display:flex;align-items:center;gap:12px;color:#fff;text-decoration:none;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:19px}
-.logo:hover{color:#fff}
-nav{display:flex;flex-wrap:wrap;gap:24px;font-size:15px}
-nav a{color:#D5E3E6;text-decoration:none}nav a:hover{color:#fff}
-.hero{padding:88px 0 112px}
-.hero h1{font-size:clamp(40px,6vw,64px);letter-spacing:-1px;max-width:900px;margin-bottom:28px}
-.hero .lead{font-size:20px;max-width:720px}
-.ctas{display:flex;flex-wrap:wrap;gap:16px;margin-top:36px}
-.btn{display:inline-block;font-weight:600;font-size:16px;padding:16px 28px;border-radius:8px;text-decoration:none;border:0;cursor:pointer;font-family:inherit}
-.btn-primary{background:#1A6B5E;color:#fff}.btn-primary:hover{background:#0F4F45;color:#fff}
-.btn-ghost{border:1.5px solid #5D7C84;color:#fff;padding:15px 28px}.btn-ghost:hover{border-color:#fff;color:#fff}
-.grid{display:flex;flex-wrap:wrap;gap:24px}
-.card{flex:1 1 340px;border:1px solid #DCE6E7;border-radius:12px;padding:32px;display:flex;flex-direction:column;gap:12px;background:#fff}
-.card h3{font-size:22px}
-.num{font-family:'Space Grotesk',sans-serif;font-size:15px;font-weight:600;color:#1A6B5E}
-.example{font-size:15px;color:#4A6168;border-top:1px solid #E7EEEF;padding-top:12px;margin-top:auto}
-.example strong{color:#10262E;font-weight:600}
-.steps{display:flex;flex-wrap:wrap;gap:24px;list-style:none;padding:0;margin:0}
-.steps li{flex:1 1 320px;display:flex;flex-direction:column;gap:12px}
-.step-n{width:48px;height:48px;border-radius:50%;background:#1A6B5E;color:#fff;display:flex;align-items:center;justify-content:center;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:20px}
-.steps h3{font-size:22px}
-.ind{flex:1 1 320px;background:#12333E;border-radius:12px;padding:36px;display:flex;flex-direction:column;gap:14px}
+/* Hero: split layout, headline left, panel right. */
+.hero{padding:104px 0 0;overflow:hidden}
+.hero-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:64px;align-items:center}
+.hero h1{font-size:clamp(42px,6vw,72px);letter-spacing:-.035em;margin-bottom:28px}
+.hero h1 em{font-style:normal;color:var(--mint);display:block}
+.hero .lead{font-size:19px;max-width:600px}
+.ctas{display:flex;flex-wrap:wrap;gap:14px;margin-top:40px}
+.hero-panel{position:relative;background:var(--navy-2);border:1px solid rgba(255,255,255,.08);border-radius:20px;padding:40px 36px 36px}
+.hero-panel .panel-label{max-width:60%;font-size:13px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--mint);margin-bottom:24px}
+.flow{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.flow li{display:grid;grid-template-columns:44px 1fr;gap:16px;padding:18px 0;border-top:1px solid rgba(255,255,255,.1)}
+.flow li:first-child{border-top:0;padding-top:0}
+.flow .n{font-family:'Space Grotesk',sans-serif;font-weight:600;color:var(--mint);font-size:15px;padding-top:3px}
+.flow h3{font-size:20px;margin-bottom:4px}
+.flow p{color:var(--mist);font-size:15px;line-height:1.55}
+.badge{position:absolute;right:-28px;top:-36px;background:var(--teal);color:#fff;border-radius:16px;padding:18px 22px;box-shadow:0 18px 40px rgba(0,0,0,.3);max-width:220px}
+.badge strong{display:block;font-family:'Space Grotesk',sans-serif;font-size:22px;line-height:1.1;margin-bottom:4px}
+.badge span{font-size:14px;color:#D8EEE9;line-height:1.4;display:block}
+/* Stats row along the bottom of the hero. */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);margin-top:104px;border-top:1px solid rgba(255,255,255,.12)}
+.stat{padding:36px 28px 44px;border-left:1px solid rgba(255,255,255,.12)}
+.stat:first-child{border-left:0;padding-left:0}
+.stat b{display:block;font-family:'Space Grotesk',sans-serif;font-size:clamp(40px,4.4vw,56px);font-weight:600;line-height:1;color:#fff;letter-spacing:-.03em;margin-bottom:10px}
+.stat span{color:var(--mist);font-size:15px}
+
+/* Section heads. */
+.head{max-width:780px;margin-bottom:64px}
+.head h2{font-size:clamp(34px,4.4vw,52px);margin-bottom:20px}
+.head-split{display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:end;max-width:none}
+.head-split h2{margin-bottom:0}
+
+/* What we do: 3 x 2 numbered cards. */
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.card{border:1px solid var(--line);border-radius:16px;padding:36px 32px;display:flex;flex-direction:column;gap:14px;background:#fff;transition:border-color .2s ease,box-shadow .2s ease,transform .2s ease}
+.card:hover{border-color:#B9D3CF;box-shadow:0 18px 40px rgba(11,38,48,.08);transform:translateY(-2px)}
+.card h3{font-size:22px;line-height:1.2}
+.num{font-family:'Space Grotesk',sans-serif;font-size:14px;font-weight:600;color:var(--teal);letter-spacing:.06em}
+.example{font-size:15px;color:var(--muted);border-top:1px solid #E7EEEF;padding-top:14px;margin-top:auto}
+.example strong{color:var(--ink);font-weight:600}
+
+/* How we work: copy left, steps right. */
+.split{display:grid;grid-template-columns:.9fr 1.1fr;gap:80px;align-items:start}
+.split .head{margin-bottom:0;position:sticky;top:calc(var(--header-h) + 40px)}
+.split .head .btn{margin-top:32px}
+.steps{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:16px}
+.steps li{display:grid;grid-template-columns:56px 1fr;gap:24px;background:#fff;border-radius:16px;padding:32px;border:1px solid var(--line)}
+.step-n{width:56px;height:56px;border-radius:50%;background:var(--teal);color:#fff;display:flex;align-items:center;justify-content:center;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:20px}
+.steps h3{font-size:22px;margin:4px 0 10px}
+
+/* Industries. */
+.inds{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.ind{background:var(--navy-2);border:1px solid rgba(255,255,255,.06);border-radius:16px;padding:40px 36px;display:flex;flex-direction:column;gap:18px}
+.ind .num{color:var(--mint)}
 .ind h3{font-size:26px}
-.ind ul{margin:0;padding-left:18px;color:#C3D4D8;font-size:16px}
-.ind li{margin-bottom:6px}
-.why{flex:1 1 260px;display:flex;flex-direction:column;gap:10px}
-.why h3{font-size:20px}
-.contact{display:flex;flex-wrap:wrap;gap:56px;align-items:flex-start}
-.contact .intro{flex:1 1 420px}
-.contact .intro h2{font-size:clamp(32px,4vw,44px);margin-bottom:16px}
-form{flex:1 1 460px;background:#fff;border-radius:12px;padding:36px;display:flex;flex-direction:column;gap:18px;color:#10262E}
+.ind ul{margin:0;padding:0;list-style:none;color:var(--mist);font-size:16px}
+.ind li{padding:10px 0;border-top:1px solid rgba(255,255,255,.08)}
+
+/* Why Headwaters. */
+.whys{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border-top:1px solid var(--line)}
+.why{padding:36px 32px 8px 0;display:flex;flex-direction:column;gap:12px}
+.why+.why{padding-left:32px;border-left:1px solid var(--line)}
+.why h3{font-size:21px;line-height:1.2}
+
+/* Contact. */
+.contact{display:grid;grid-template-columns:1fr 1fr;gap:72px;align-items:start}
+.contact .intro h2{font-size:clamp(34px,4.4vw,52px);margin-bottom:20px}
+form{background:#fff;border-radius:20px;padding:40px;display:flex;flex-direction:column;gap:18px;color:var(--ink);box-shadow:0 24px 60px rgba(0,0,0,.25)}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:18px}
 label{font-size:15px;font-weight:600;display:flex;flex-direction:column;gap:6px}
-label span{font-weight:400;color:#4A6168}
-input,textarea{font:inherit;font-size:16px;padding:12px 14px;border:1.5px solid #B9C9CC;border-radius:8px;color:#10262E;background:#fff}
-input:focus,textarea:focus{outline:2px solid #1A6B5E;outline-offset:1px;border-color:#1A6B5E}
-textarea{min-height:130px;resize:vertical}
+label span span{font-weight:400;color:var(--muted)}
+input,textarea{font:inherit;font-size:16px;padding:13px 15px;border:1.5px solid #B9C9CC;border-radius:10px;color:var(--ink);background:#fff;width:100%}
+input:focus,textarea:focus{outline:2px solid var(--teal);outline-offset:1px;border-color:var(--teal)}
+textarea{min-height:140px;resize:vertical}
+form .btn{justify-content:center}
 .hidden{display:none}
-.reach{list-style:none;padding:0;margin:32px 0 0;display:flex;flex-direction:column;gap:14px;font-size:17px}
-.reach li{display:flex;align-items:center;gap:12px;color:#C3D4D8}
-.reach svg{flex:none;width:20px;height:20px;stroke:#7FD1BF;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.reach a{color:#fff;text-decoration:underline;text-decoration-color:#5D7C84;text-underline-offset:3px}
-.reach a:hover{text-decoration-color:#7FD1BF}
-.form-note{font-size:14px;color:#4A6168}
-footer a{color:#C3D4D8}footer a:hover{color:#fff}
-footer{background:#071C23;color:#9FB4BA;font-size:14px;padding:28px 0}
-footer .wrap{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between}
-@media (max-width:640px){section{padding:72px 0}.hero{padding:56px 0 80px}.wrap{padding:0 20px}form{padding:24px}}
+.reach{list-style:none;padding:0;margin:40px 0 0;display:flex;flex-direction:column;gap:0;font-size:17px;border-top:1px solid rgba(255,255,255,.12)}
+.reach li{display:flex;align-items:center;gap:14px;color:var(--mist);padding:18px 0;border-bottom:1px solid rgba(255,255,255,.12)}
+.reach svg{flex:none;width:20px;height:20px;stroke:var(--mint);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.reach a{color:#fff;text-decoration:none}
+.reach a:hover{color:var(--mint)}
+.form-note{font-size:14px;color:var(--muted)}
+
+@media (max-width:1000px){
+  .hero-grid,.split,.contact,.head-split{grid-template-columns:1fr;gap:48px}
+  .head-split{gap:20px}
+  .split .head{position:static}
+  .hero-panel{max-width:560px}
+  .badge{right:-12px}
+  .cards{grid-template-columns:repeat(2,1fr)}
+  .inds{grid-template-columns:1fr}
+  .whys{grid-template-columns:1fr 1fr}
+  .why:nth-child(3){padding-left:0;border-left:0}
+  .stats{grid-template-columns:1fr 1fr}
+  .stat:nth-child(3){border-left:0;padding-left:0}
+  .stat:nth-child(n+3){border-top:1px solid rgba(255,255,255,.12)}
+}
+@media (max-width:640px){
+  .hero{padding-top:64px}
+  .hero .lead{font-size:18px}
+  .ctas .btn{flex:1 1 100%;justify-content:center}
+  .hero-panel{padding:32px 24px 28px}
+  .badge{position:static;margin-top:24px;max-width:none}
+  .hero-panel .panel-label{max-width:none}
+  .stats{margin-top:64px}
+  .stat{padding:28px 16px 32px}
+  .stat:nth-child(even){padding-right:0}
+  .head{margin-bottom:44px}
+  .cards,.whys{grid-template-columns:1fr}
+  .card{padding:28px 24px}
+  .why,.why+.why{padding:28px 0 4px;border-left:0}
+  .why+.why{border-top:1px solid var(--line)}
+  .steps li{grid-template-columns:1fr;gap:16px;padding:28px 24px}
+  .ind{padding:32px 24px}
+  .form-row{grid-template-columns:1fr}
+  form{padding:26px 22px}
+}
 </style>
+<script src="site.js" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 
-<header class="dark">
+<header class="site-header" id="top">
 <div class="wrap">
 <a class="logo" href="#top">
 <svg width="34" height="34" viewBox="0 0 34 34" fill="none" stroke="#7FD1BF" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M17 3v9"/><path d="M17 12c0 6-8 7-8 14"/><path d="M17 12c0 6 8 7 8 14"/><path d="M17 12v19"/></svg>
 Headwaters Advisory Group
 </a>
-<nav aria-label="Main">
+<button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-menu" aria-label="Open menu"><span></span></button>
+<nav class="menu" id="site-menu" aria-label="Main">
 <a href="#what">What we do</a>
 <a href="#how">How we work</a>
 <a href="#industries">Industries</a>
 <a href="#why">Why Headwaters</a>
-<a href="#contact">Get in touch</a>
+<a class="nav-cta" href="#contact">Get in touch</a>
 </nav>
 </div>
 </header>
 
 <main id="main">
-<section id="top" class="dark hero">
+<section class="dark hero">
 <div class="wrap">
+<div class="hero-grid">
+<div>
 <p class="eyebrow">Transformation · AI · Data</p>
-<h1>Big change starts at the source.</h1>
+<h1>Big change starts <em>at the source.</em></h1>
 <p class="lead">We help retail, healthcare and life sciences organizations modernize their platforms, put AI into production, and get more from every technology dollar. Our people have run this work from the inside, so you get results, not a slide deck.</p>
 <div class="ctas">
-<a class="btn btn-primary" href="#contact">Tell us what you're solving</a>
+<a class="btn btn-primary" href="#contact">Tell us what you're solving <span class="arrow" aria-hidden="true">→</span></a>
 <a class="btn btn-ghost" href="#what">See what we do</a>
+</div>
+</div>
+<div class="hero-panel">
+<p class="panel-label">How an engagement flows</p>
+<ol class="flow">
+<li><span class="n">01</span><div><h3>Start at the source</h3><p>A focused assessment in weeks, not a months-long audit.</p></div></li>
+<li><span class="n">02</span><div><h3>Prove it in production</h3><p>One high-value result early, in working systems.</p></div></li>
+<li><span class="n">03</span><div><h3>Build the current</h3><p>Scale what works and hand over a capability that keeps moving.</p></div></li>
+</ol>
+<div class="badge"><strong>Senior people</strong><span>You'll always reach someone who has run this work.</span></div>
+</div>
+</div>
+<div class="stats">
+<div class="stat"><b>3</b><span>Industries we've run technology in</span></div>
+<div class="stat"><b>6</b><span>Ways we help, strategy to delivery</span></div>
+<div class="stat"><b>2</b><span>Business days to hear back from us</span></div>
+<div class="stat"><b>1</b><span>Team from the plan through delivery</span></div>
 </div>
 </div>
 </section>
 
 <section id="what">
 <div class="wrap">
-<div class="head">
+<div class="head head-split">
+<div>
 <p class="eyebrow">What we do</p>
 <h2>Strategy at the top. Execution all the way down.</h2>
+</div>
 <p class="lead">No standard package. We start with where your business needs to go and the systems you already have, then do the work to get there.</p>
 </div>
-<div class="grid">
-<div class="card"><div class="num">01</div><h3>Transformation roadmaps that hold</h3><p class="muted">A clear multi-year plan with the executive alignment to carry it through budget cycles and leadership changes.</p><p class="example"><strong>For example:</strong> a retailer rallying its leadership team behind a five-year digital program.</p></div>
-<div class="card"><div class="num">02</div><h3>AI that makes it to production</h3><p class="muted">AI strategy, responsible-AI governance, and real deployments that customers and employees use every day.</p><p class="example"><strong>For example:</strong> a customer-service assistant that goes live with guardrails in place.</p></div>
-<div class="card"><div class="num">03</div><h3>One view of your customer</h3><p class="muted">Data platforms that bring scattered records together, so teams can sell, serve and decide with the full picture.</p><p class="example"><strong>For example:</strong> a health plan connecting members, providers, employers and brokers.</p></div>
-<div class="card"><div class="num">04</div><h3>Modern platforms, minus the drama</h3><p class="muted">ERP, CRM, e-commerce and cloud re-platforms, planned so revenue channels and service levels stay protected.</p><p class="example"><strong>For example:</strong> moving a high-traffic storefront to the cloud without missing a season.</p></div>
-<div class="card"><div class="num">05</div><h3>A delivery model that ships more for less</h3><p class="muted">Agile, DevOps and product-team practices, plus global delivery that lowers cost without lowering the bar.</p><p class="example"><strong>For example:</strong> cutting run-rate delivery cost while service levels improve.</p></div>
-<div class="card"><div class="num">06</div><h3>Interim and fractional leadership</h3><p class="muted">Experienced CIO and CTO leadership when you're between hires, mid-reorganization, or need a steady hand with the board.</p><p class="example"><strong>For example:</strong> leading technology through a major reorganization while hitting savings targets.</p></div>
+<div class="cards">
+<div class="card"><div class="num">01 —</div><h3>Transformation roadmaps that hold</h3><p class="muted">A clear multi-year plan with the executive alignment to carry it through budget cycles and leadership changes.</p><p class="example"><strong>For example:</strong> a retailer rallying its leadership team behind a five-year digital program.</p></div>
+<div class="card"><div class="num">02 —</div><h3>AI that makes it to production</h3><p class="muted">AI strategy, responsible-AI governance, and real deployments that customers and employees use every day.</p><p class="example"><strong>For example:</strong> a customer-service assistant that goes live with guardrails in place.</p></div>
+<div class="card"><div class="num">03 —</div><h3>One view of your customer</h3><p class="muted">Data platforms that bring scattered records together, so teams can sell, serve and decide with the full picture.</p><p class="example"><strong>For example:</strong> a health plan connecting members, providers, employers and brokers.</p></div>
+<div class="card"><div class="num">04 —</div><h3>Modern platforms, minus the drama</h3><p class="muted">ERP, CRM, e-commerce and cloud re-platforms, planned so revenue channels and service levels stay protected.</p><p class="example"><strong>For example:</strong> moving a high-traffic storefront to the cloud without missing a season.</p></div>
+<div class="card"><div class="num">05 —</div><h3>A delivery model that ships more for less</h3><p class="muted">Agile, DevOps and product-team practices, plus global delivery that lowers cost without lowering the bar.</p><p class="example"><strong>For example:</strong> cutting run-rate delivery cost while service levels improve.</p></div>
+<div class="card"><div class="num">06 —</div><h3>Interim and fractional leadership</h3><p class="muted">Experienced CIO and CTO leadership when you're between hires, mid-reorganization, or need a steady hand with the board.</p><p class="example"><strong>For example:</strong> leading technology through a major reorganization while hitting savings targets.</p></div>
 </div>
 </div>
 </section>
 
 <section id="how" class="tint">
-<div class="wrap">
+<div class="wrap split">
 <div class="head">
 <p class="eyebrow">How we work</p>
 <h2>Like a river: start small, build momentum.</h2>
 <p class="lead">Every big river starts as a stream you can step across. We work the same way, with one meaningful win that grows into lasting change.</p>
+<a class="btn btn-primary" href="#contact">Start a conversation <span class="arrow" aria-hidden="true">→</span></a>
 </div>
 <ol class="steps">
-<li><div class="step-n">1</div><h3>Start at the source</h3><p class="muted">We listen to your leaders and teams, look at what's really in place, and find the move that matters most. A focused assessment in weeks, not a months-long audit.</p></li>
-<li><div class="step-n">2</div><h3>Prove it in production</h3><p class="muted">We deliver one high-value result early, in working systems, so everyone can see the change is real.</p></li>
-<li><div class="step-n">3</div><h3>Build the current</h3><p class="muted">We scale what works, strengthen your team and operating model, and hand over a capability that keeps moving without us.</p></li>
+<li><div class="step-n">1</div><div><h3>Start at the source</h3><p class="muted">We listen to your leaders and teams, look at what's really in place, and find the move that matters most. A focused assessment in weeks, not a months-long audit.</p></div></li>
+<li><div class="step-n">2</div><div><h3>Prove it in production</h3><p class="muted">We deliver one high-value result early, in working systems, so everyone can see the change is real.</p></div></li>
+<li><div class="step-n">3</div><div><h3>Build the current</h3><p class="muted">We scale what works, strengthen your team and operating model, and hand over a capability that keeps moving without us.</p></div></li>
 </ol>
 </div>
 </section>
 
 <section id="industries" class="dark">
 <div class="wrap">
-<div class="head">
+<div class="head head-split">
+<div>
 <p class="eyebrow">Industries</p>
 <h2>We know your business because we've run technology in it.</h2>
+</div>
 <p class="lead">Our experience comes from inside Fortune 50 retail, a national health plan, and a global life sciences company.</p>
 </div>
-<div class="grid">
-<div class="ind"><h3>Retail &amp; e-commerce</h3><ul><li>Omnichannel commerce and order management</li><li>Point of sale, pricing and promotion</li><li>Personalization and customer data</li><li>Payment data security</li><li>Cloud re-platforming at scale</li></ul></div>
-<div class="ind"><h3>Healthcare</h3><ul><li>Health plan and benefits administration</li><li>Member, provider and employer data</li><li>Billing, capitation and value-based care</li><li>Digital and mobile member experience</li><li>Delivery under strict regulation</li></ul></div>
-<div class="ind"><h3>Life sciences</h3><ul><li>Global digital commerce</li><li>CRM and field service</li><li>ERP integration, including SAP S/4</li><li>Customer data platforms</li><li>Responsible AI in regulated settings</li></ul></div>
+<div class="inds">
+<div class="ind"><div class="num">01 —</div><h3>Retail &amp; e-commerce</h3><ul><li>Omnichannel commerce and order management</li><li>Point of sale, pricing and promotion</li><li>Personalization and customer data</li><li>Payment data security</li><li>Cloud re-platforming at scale</li></ul></div>
+<div class="ind"><div class="num">02 —</div><h3>Healthcare</h3><ul><li>Health plan and benefits administration</li><li>Member, provider and employer data</li><li>Billing, capitation and value-based care</li><li>Digital and mobile member experience</li><li>Delivery under strict regulation</li></ul></div>
+<div class="ind"><div class="num">03 —</div><h3>Life sciences</h3><ul><li>Global digital commerce</li><li>CRM and field service</li><li>ERP integration, including SAP S/4</li><li>Customer data platforms</li><li>Responsible AI in regulated settings</li></ul></div>
 </div>
 </div>
 </section>
@@ -183,11 +259,11 @@ Headwaters Advisory Group
 <p class="eyebrow">Why Headwaters</p>
 <h2>Advisors who've owned the outcome and delivered it.</h2>
 </div>
-<div class="grid">
-<div class="why"><h3>Operators, not observers</h3><p class="muted">We've owned the budgets, the teams and the results, so our advice comes from experience.</p></div>
-<div class="why"><h3>Strategy and execution together</h3><p class="muted">The people who shape the plan stay to deliver it. Nothing gets lost in a handoff.</p></div>
-<div class="why"><h3>Built for high stakes</h3><p class="muted">Regulated, always-on environments where downtime and compliance gaps aren't an option.</p></div>
-<div class="why"><h3>Minnesota-based, nationwide</h3><p class="muted">Rooted in the Twin Cities and working wherever our clients are. You'll always reach a senior person.</p></div>
+<div class="whys">
+<div class="why"><div class="num">01 —</div><h3>Operators, not observers</h3><p class="muted">We've owned the budgets, the teams and the results, so our advice comes from experience.</p></div>
+<div class="why"><div class="num">02 —</div><h3>Strategy and execution together</h3><p class="muted">The people who shape the plan stay to deliver it. Nothing gets lost in a handoff.</p></div>
+<div class="why"><div class="num">03 —</div><h3>Built for high stakes</h3><p class="muted">Regulated, always-on environments where downtime and compliance gaps aren't an option.</p></div>
+<div class="why"><div class="num">04 —</div><h3>Minnesota-based, nationwide</h3><p class="muted">Rooted in the Twin Cities and working wherever our clients are. You'll always reach a senior person.</p></div>
 </div>
 </div>
 </section>
@@ -207,22 +283,72 @@ Headwaters Advisory Group
 <form name="contact" method="POST" data-netlify="true" netlify-honeypot="bot-field">
 <input type="hidden" name="form-name" value="contact">
 <p class="hidden"><label>Don't fill this out: <input name="bot-field"></label></p>
+<div class="form-row">
 <label>Your name<input type="text" name="name" autocomplete="name" required></label>
 <label>Email<input type="email" name="email" autocomplete="email" required></label>
-<label>Phone <span>(optional)</span><input type="tel" name="phone" autocomplete="tel" inputmode="tel"></label>
-<label>Organization <span>(optional)</span><input type="text" name="organization" autocomplete="organization"></label>
+</div>
+<div class="form-row">
+<label><span class="lbl">Phone <span>(optional)</span></span><input type="tel" name="phone" autocomplete="tel" inputmode="tel"></label>
+<label><span class="lbl">Organization <span>(optional)</span></span><input type="text" name="organization" autocomplete="organization"></label>
+</div>
 <label>What are you trying to change?<textarea name="message" required></textarea></label>
-<button class="btn btn-primary" type="submit">Send message</button>
+<button class="btn btn-primary" type="submit">Send message <span class="arrow" aria-hidden="true">→</span></button>
 <p class="form-note">We only use what you send to reply to you. See our <a href="privacy.html">privacy notice</a>.</p>
 </form>
 </div>
 </section>
 </main>
 
-<footer>
+<footer class="site-footer">
+<div class="wrap foot-main">
+<div class="foot-brand">
+<a class="logo" href="#top">
+<svg width="34" height="34" viewBox="0 0 34 34" fill="none" stroke="#7FD1BF" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M17 3v9"/><path d="M17 12c0 6-8 7-8 14"/><path d="M17 12c0 6 8 7 8 14"/><path d="M17 12v19"/></svg>
+Headwaters Advisory Group
+</a>
+<p class="foot-tag">Big change starts at the source.</p>
+<p>Transformation, AI and data advisory for retail, healthcare and life sciences, from people who've run the work from the inside.</p>
+<div class="social">
+<a href="https://www.linkedin.com/in/marty-otten-0a908512/" rel="noopener" target="_blank" aria-label="Marty Otten on LinkedIn"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 10v7M8 7v.01M12 17v-4a2 2 0 0 1 4 0v4M12 10v7"/></svg></a>
+<a href="mailto:martyotten@gmail.com" aria-label="Email us"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></a>
+</div>
+</div>
+<div class="foot-col">
+<h2>Company</h2>
+<ul>
+<li><a href="#what">What we do</a></li>
+<li><a href="#how">How we work</a></li>
+<li><a href="#industries">Industries</a></li>
+<li><a href="#why">Why Headwaters</a></li>
+<li><a href="#contact">Get in touch</a></li>
+</ul>
+</div>
+<div class="foot-col">
+<h2>Services</h2>
+<ul>
+<li><a href="#what">Transformation roadmaps</a></li>
+<li><a href="#what">AI in production</a></li>
+<li><a href="#what">Customer data platforms</a></li>
+<li><a href="#what">Platform modernization</a></li>
+<li><a href="#what">Delivery model</a></li>
+<li><a href="#what">Interim and fractional leadership</a></li>
+</ul>
+</div>
+<div class="foot-col">
+<h2>Contact</h2>
+<ul>
+<li><a href="mailto:martyotten@gmail.com">martyotten@gmail.com</a></li>
+<li><a href="https://www.linkedin.com/in/marty-otten-0a908512/" rel="noopener" target="_blank">LinkedIn</a></li>
+<li>Minneapolis–St. Paul, MN</li>
+<li>Working nationwide</li>
+</ul>
+</div>
+</div>
+<div class="foot-bottom">
 <div class="wrap">
-<span>Headwaters Advisory Group · Minneapolis–St. Paul, MN</span>
-<span><a href="privacy.html">Privacy</a> · © 2026 Headwaters Advisory Group LLC</span>
+<span>© 2026 Headwaters Advisory Group LLC. All rights reserved.</span>
+<nav aria-label="Legal"><a href="privacy.html">Privacy notice</a></nav>
+</div>
 </div>
 </footer>
 </body>
