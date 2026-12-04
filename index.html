@@ -111,7 +111,30 @@ form .btn{justify-content:center}
 .reach a:hover{color:var(--mint)}
 .form-note{font-size:14px;color:var(--muted)}
 
+/* Project to product: from/to shifts plus what we put in place. */
+.p2p .head-split{margin-bottom:56px}
+.shift{border:1px solid rgba(255,255,255,.1);border-radius:20px;overflow:hidden;background:var(--navy-2)}
+.shift-row{display:grid;grid-template-columns:1fr 56px 1fr;align-items:center;border-top:1px solid rgba(255,255,255,.08)}
+.shift-row:first-child{border-top:0}
+.shift-row>div{padding:22px 32px}
+.shift-row .from{color:var(--mist);font-size:16px}
+.shift-row .to{color:#fff;font-size:17px;font-weight:500}
+.shift-row .to small{display:block;font-size:13px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--mint);margin-bottom:2px}
+.shift-row .from small{display:block;font-size:13px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#8AA3A9;margin-bottom:2px}
+.shift-arrow{color:var(--mint);font-size:22px;text-align:center;padding:0!important}
+.builds{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;margin-top:64px}
+.build{border-top:2px solid var(--mint);padding-top:24px;display:flex;flex-direction:column;gap:12px}
+.build .num{color:var(--mint)}
+.build h3{font-size:21px;line-height:1.2}
+.build p{color:var(--mist);font-size:16px}
+.p2p-cta{margin-top:64px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:24px 40px;background:var(--teal);border-radius:20px;padding:36px 40px}
+.p2p-cta p{font-family:'Space Grotesk',sans-serif;font-size:clamp(22px,2.4vw,28px);font-weight:500;line-height:1.25;color:#fff;max-width:640px;letter-spacing:-.01em}
+.p2p-cta p span{display:block;font-family:Inter,sans-serif;font-size:16px;font-weight:400;color:#D8EEE9;margin-top:8px;letter-spacing:0}
+.btn-light{background:#fff;color:var(--navy)}.btn-light:hover{background:#E6F4F1;color:var(--navy)}
+.card .more{font-size:15px;font-weight:600;text-decoration:none}
+
 @media (max-width:1000px){
+  .builds{grid-template-columns:1fr 1fr;gap:40px 32px}
   .hero-grid,.split,.contact,.head-split{grid-template-columns:1fr;gap:48px}
   .head-split{gap:20px}
   .split .head{position:static}
@@ -144,6 +167,14 @@ form .btn{justify-content:center}
   .ind{padding:32px 24px}
   .form-row{grid-template-columns:1fr}
   form{padding:26px 22px}
+  .shift-row{grid-template-columns:1fr}
+  .shift-row>div{padding:0 22px}
+  .shift-row .from{padding-top:22px}
+  .shift-arrow{text-align:left;padding:6px 22px!important;transform:rotate(90deg);width:max-content;margin-left:22px}
+  .shift-row .to{padding-bottom:22px}
+  .builds{grid-template-columns:1fr;gap:32px}
+  .p2p-cta{padding:28px 24px}
+  .p2p-cta .btn{flex:1 1 100%;justify-content:center}
 }
 </style>
 <script src="site.js" defer></script>
@@ -160,6 +191,7 @@ Headwaters Advisory Group
 <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-menu" aria-label="Open menu"><span></span></button>
 <nav class="menu" id="site-menu" aria-label="Main">
 <a href="#what">What we do</a>
+<a href="#product">Project to product</a>
 <a href="#how">How we work</a>
 <a href="#industries">Industries</a>
 <a href="#why">Why Headwaters</a>
@@ -214,8 +246,38 @@ Headwaters Advisory Group
 <div class="card"><div class="num">02 —</div><h3>AI that makes it to production</h3><p class="muted">AI strategy, responsible-AI governance, and real deployments that customers and employees use every day.</p><p class="example"><strong>For example:</strong> a customer-service assistant that goes live with guardrails in place.</p></div>
 <div class="card"><div class="num">03 —</div><h3>One view of your customer</h3><p class="muted">Data platforms that bring scattered records together, so teams can sell, serve and decide with the full picture.</p><p class="example"><strong>For example:</strong> a health plan connecting members, providers, employers and brokers.</p></div>
 <div class="card"><div class="num">04 —</div><h3>Modern platforms, minus the drama</h3><p class="muted">ERP, CRM, e-commerce and cloud re-platforms, planned so revenue channels and service levels stay protected.</p><p class="example"><strong>For example:</strong> moving a high-traffic storefront to the cloud without missing a season.</p></div>
-<div class="card"><div class="num">05 —</div><h3>A delivery model that ships more for less</h3><p class="muted">Agile, DevOps and product-team practices, plus global delivery that lowers cost without lowering the bar.</p><p class="example"><strong>For example:</strong> cutting run-rate delivery cost while service levels improve.</p></div>
+<div class="card"><div class="num">05 —</div><h3>A delivery model that ships more for less</h3><p class="muted">Agile, DevOps and product-team practices, plus global delivery that lowers cost without lowering the bar.</p><p class="example"><strong>For example:</strong> cutting run-rate delivery cost while service levels improve.</p><a class="more" href="#product">Going from project to product? <span aria-hidden="true">→</span></a></div>
 <div class="card"><div class="num">06 —</div><h3>Interim and fractional leadership</h3><p class="muted">Experienced CIO and CTO leadership when you're between hires, mid-reorganization, or need a steady hand with the board.</p><p class="example"><strong>For example:</strong> leading technology through a major reorganization while hitting savings targets.</p></div>
+</div>
+</div>
+</section>
+
+<section id="product" class="dark p2p">
+<div class="wrap">
+<div class="head head-split">
+<div>
+<p class="eyebrow">Project to product</p>
+<h2>Stop restarting. Start compounding.</h2>
+</div>
+<p class="lead">Projects end. The customers, systems and teams behind them don't. We help you move from funding one-off projects to running technology as long-lived products, so knowledge stays, priorities stay clear, and every release builds on the last.</p>
+</div>
+<div class="shift" role="list" aria-label="The shift from project to product">
+<div class="shift-row" role="listitem"><div class="from"><small>From</small>Teams assembled for a project, then disbanded</div><div class="shift-arrow" aria-hidden="true">→</div><div class="to"><small>To</small>Persistent, cross-functional teams that own a product</div></div>
+<div class="shift-row" role="listitem"><div class="from"><small>From</small>Annual funding for a fixed scope</div><div class="shift-arrow" aria-hidden="true">→</div><div class="to"><small>To</small>Funding value streams, revisited every quarter</div></div>
+<div class="shift-row" role="listitem"><div class="from"><small>From</small>Success means on time, on budget</div><div class="shift-arrow" aria-hidden="true">→</div><div class="to"><small>To</small>Success means outcomes customers and the business can feel</div></div>
+<div class="shift-row" role="listitem"><div class="from"><small>From</small>Requirements handed over the wall</div><div class="shift-arrow" aria-hidden="true">→</div><div class="to"><small>To</small>Product owners accountable for value, close to the customer</div></div>
+<div class="shift-row" role="listitem"><div class="from"><small>From</small>Big launches, then a long tail of fixes</div><div class="shift-arrow" aria-hidden="true">→</div><div class="to"><small>To</small>Small, frequent releases that learn from real use</div></div>
+<div class="shift-row" role="listitem"><div class="from"><small>From</small>IT takes orders from the business</div><div class="shift-arrow" aria-hidden="true">→</div><div class="to"><small>To</small>Business and technology working from one roadmap</div></div>
+</div>
+<div class="builds">
+<div class="build"><div class="num">01 —</div><h3>Map products to value streams</h3><p>Define your products and platforms around how customers actually get value, not around org charts or applications.</p></div>
+<div class="build"><div class="num">02 —</div><h3>Stand up durable product teams</h3><p>Shape the teams, name and coach product owners, and set clear decision rights between business and technology.</p></div>
+<div class="build"><div class="num">03 —</div><h3>Fund value, not scope</h3><p>Work with finance on capacity-based funding and quarterly reviews, with the guardrails your CFO needs to say yes.</p></div>
+<div class="build"><div class="num">04 —</div><h3>Measure outcomes</h3><p>Outcome goals, flow metrics and an executive view that shows whether the change is working, not just whether work got done.</p></div>
+</div>
+<div class="p2p-cta">
+<p>Start with one value stream. Prove it, then scale.<span>A pilot shows people what changes before anyone redraws the org chart.</span></p>
+<a class="btn btn-light" href="#contact">Talk through your first product <span class="arrow" aria-hidden="true">→</span></a>
 </div>
 </div>
 </section>
@@ -330,6 +392,7 @@ Headwaters Advisory Group
 <li><a href="#what">AI in production</a></li>
 <li><a href="#what">Customer data platforms</a></li>
 <li><a href="#what">Platform modernization</a></li>
+<li><a href="#product">Project to product</a></li>
 <li><a href="#what">Delivery model</a></li>
 <li><a href="#what">Interim and fractional leadership</a></li>
 </ul>
