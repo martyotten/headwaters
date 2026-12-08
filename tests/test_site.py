@@ -181,6 +181,13 @@ class TestContactForm(unittest.TestCase):
         self.assertEqual(len(hidden), 1)
         self.assertEqual(hidden[0].get("value"), self.form["name"])
 
+    def test_notification_subject_line(self):
+        # Netlify uses this as the subject of the submission notification email.
+        subject = self.page.find("input", type="hidden", name="subject")
+        self.assertEqual(len(subject), 1)
+        self.assertTrue(subject[0].get("value"))
+        self.assertIn("data-remove-prefix", subject[0])
+
     def test_honeypot_field_exists(self):
         self.assertTrue(self.page.find("input", name="bot-field"))
 
