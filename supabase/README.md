@@ -11,3 +11,9 @@ The CRM at `/crm/` keeps its data in a Supabase database, never in this repo.
 4. **Connect the page.** Under *Project Settings*, then *API Keys*, copy the **Project URL** and the **Publishable** key (or the legacy `anon` key) into `crm/config.js`. These two values are safe to make public. Never use the **Secret** or `service_role` key; the tests reject it.
 
 On the free plan, Supabase pauses a project after about a week with no use. Your data is kept; click *Restore* on the dashboard to wake it.
+
+## Upgrading: job search tables
+
+The Jobs tab (job applications, resume versions and their status history) needs three more tables. Open *SQL Editor*, click *New query*, paste in all of the latest `setup.sql`, and click *Run*. It only adds what's missing, so your contacts, follow-ups and actions are untouched. Until you do, the Jobs tab shows a reminder instead of your applications.
+
+The CRM never stores resume files. Keep them in Google Drive, Dropbox or similar and paste a link on each resume version.

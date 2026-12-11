@@ -49,3 +49,33 @@ ul.items li .grow{flex:1 1 auto}
 a.contact{display:block;text-decoration:none;color:inherit}
 a.contact:hover .name{text-decoration:underline}
 .name{font-weight:600;color:var(--deep)}
+/* Job search */
+.status{display:inline-block;font-size:13px;font-weight:600;border-radius:999px;padding:2px 10px;white-space:nowrap;background:#E7F3EF;color:var(--green-d);border:1px solid #BFDCD3}
+.status.s-screening,.status.s-interviewing{background:#E4EEF6;color:#1F4E79;border-color:#BCD2E6}
+.status.s-offer{background:var(--green);color:#fff;border-color:var(--green)}
+.status.s-rejected,.status.s-withdrawn,.status.s-no_response{background:var(--tint);color:var(--muted);border-color:var(--line)}
+.side{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.kind.job{flex:none;margin-top:3px}
+.filters{margin-bottom:12px}
+.filters select{min-width:170px}
+details.closed{margin-top:16px}
+details.closed summary{cursor:pointer;font-weight:600;color:var(--deep);padding:6px 0 10px}
+table.summary{width:100%;border-collapse:collapse;font-size:15px}
+table.summary th,table.summary td{text-align:left;padding:8px 6px;border-top:1px solid var(--line)}
+table.summary thead th{border-top:0;font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+table.summary td{white-space:nowrap}
+table.summary tbody th{font-weight:600}
+table.summary .tag{margin-left:6px}
+dl.facts{display:grid;grid-template-columns:max-content 1fr;gap:6px 16px;margin:16px 0 0}
+dl.facts dt{color:var(--muted);font-size:14px;font-weight:600}
+dl.facts dd{margin:0;min-width:0;overflow-wrap:anywhere}
+ol.timeline{list-style:none;margin:0 0 4px;padding:0 0 0 14px;border-left:2px solid var(--line)}
+ol.timeline li{display:flex;gap:10px;align-items:center;padding:6px 0;position:relative}
+ol.timeline li::before{content:"";position:absolute;left:-20px;width:10px;height:10px;border-radius:50%;background:var(--green)}
+.row.end{align-items:flex-end}
+.row.end .btn{margin-bottom:1px}
+.check{display:flex;gap:10px;align-items:center;margin:14px 0 4px}
+.check label{margin:0;color:var(--ink);font-weight:400;font-size:16px}
+.hint{margin:4px 0 0}
+li.retired .name{color:var(--muted)}
+.link.small,.side .small{font-size:14px}

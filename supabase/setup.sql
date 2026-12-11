@@ -109,3 +109,103 @@ create policy "owner only" on public.actions
     and exists (select 1 from public.contacts c
                 where c.id = contact_id and c.owner_id = (select auth.uid()))
   );
+
+-- Job search --------------------------------------------------------------
+-- Resume versions: a name and an optional link to where the file is kept.
+-- The CRM never stores resume files.
+create table if not exists public.resumes (
+  id          uuid primary key default gen_random_uuid(),
+  owner_id    uuid not null default auth.uid() references auth.users (id) on delete cascade,
+  name        text not null check (length(trim(name)) > 0),
+  notes       text,
+  link_url    text check (link_url is null or link_url ~* '^https?://'),
+  retired     boolean not null default false,
+  created_at  timestamptz not null default now()
+);
+
+-- Job applications. A used resume version can't be deleted (retire it).
+create table if not exists public.applications (
+  id            uuid primary key default gen_random_uuid(),
+  owner_id      uuid not null default auth.uid() references auth.users (id) on delete cascade,
+  company       text not null check (length(trim(company)) > 0),
+  role          text not null check (length(trim(role)) > 0),
+  posting_url   text check (posting_url is null or posting_url ~* '^https?://'),
+  applied_on    date not null default current_date,
+  resume_id     uuid references public.resumes (id) on delete restrict,
+  source        text check (source in ('linkedin', 'indeed', 'company', 'referral', 'recruiter', 'job_board', 'other')),
+  status        text not null default 'applied'
+                check (status in ('applied', 'screening', 'interviewing', 'offer', 'rejected', 'withdrawn', 'no_response')),
+  salary        text,
+  location      text,
+  work_mode     text check (work_mode in ('onsite', 'hybrid', 'remote')),
+  cover_letter  boolean not null default false,
+  contact_id    uuid references public.contacts (id) on delete set null,
+  next_step     text,
+  next_step_on  date,
+  notes         text,
+  created_at    timestamptz not null default now(),
+  updated_at    timestamptz not null default now()
+);
+
+-- Status history: one row per status an application moved to, with its date.
+create table if not exists public.application_events (
+  id              uuid primary key default gen_random_uuid(),
+  owner_id        uuid not null default auth.uid() references auth.users (id) on delete cascade,
+  application_id  uuid not null references public.applications (id) on delete cascade,
+  status          text not null
+                  check (status in ('applied', 'screening', 'interviewing', 'offer', 'rejected', 'withdrawn', 'no_response')),
+  changed_on      date not null default current_date,
+  created_at      timestamptz not null default now()
+);
+
+create index if not exists resumes_owner_idx           on public.resumes (owner_id, name);
+create index if not exists applications_owner_idx      on public.applications (owner_id, applied_on desc);
+create index if not exists applications_contact_idx    on public.applications (contact_id);
+create index if not exists applications_resume_idx     on public.applications (resume_id);
+create index if not exists application_events_app_idx  on public.application_events (application_id, changed_on);
+
+drop trigger if exists applications_touch on public.applications;
+create trigger applications_touch before update on public.applications
+  for each row execute function public.touch_updated_at();
+
+alter table public.resumes            enable row level security;
+alter table public.applications       enable row level security;
+alter table public.application_events enable row level security;
+
+alter table public.resumes            force row level security;
+alter table public.applications       force row level security;
+alter table public.application_events force row level security;
+
+-- Only the signed-in owner. The website form function doesn't use these.
+revoke all on public.resumes, public.applications, public.application_events from anon;
+grant select, insert, update, delete
+  on public.resumes, public.applications, public.application_events to authenticated;
+
+drop policy if exists "owner only" on public.resumes;
+create policy "owner only" on public.resumes
+  for all to authenticated
+  using (owner_id = (select auth.uid()))
+  with check (owner_id = (select auth.uid()));
+
+-- An application can only point at the owner's own contact and resume.
+drop policy if exists "owner only" on public.applications;
+create policy "owner only" on public.applications
+  for all to authenticated
+  using (owner_id = (select auth.uid()))
+  with check (
+    owner_id = (select auth.uid())
+    and (contact_id is null or exists (select 1 from public.contacts c
+         where c.id = contact_id and c.owner_id = (select auth.uid())))
+    and (resume_id is null or exists (select 1 from public.resumes r
+         where r.id = resume_id and r.owner_id = (select auth.uid())))
+  );
+
+drop policy if exists "owner only" on public.application_events;
+create policy "owner only" on public.application_events
+  for all to authenticated
+  using (owner_id = (select auth.uid()))
+  with check (
+    owner_id = (select auth.uid())
+    and exists (select 1 from public.applications a
+                where a.id = application_id and a.owner_id = (select auth.uid()))
+  );
