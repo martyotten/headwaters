@@ -9,7 +9,7 @@ scripts in this repo. Everything uses free tiers; the expected bill is $0.
 | --- | --- | --- |
 | Resource group `rg-headwaters` | A folder for every Headwaters resource. Delete it and everything inside goes. | `scripts/azure/02-bootstrap.sh` |
 | Static Web App `swa-headwaters` (Free plan) | Hosts the pages worldwide with free HTTPS; later also runs the form and CRM functions. | `infra/main.bicep` |
-| Budget `headwaters-monthly` | $2 a month; emails you if spend passes $1 (the planned Azure DNS cost is about $0.50). Warns only; never stops anything. | `infra/budget.bicep` |
+| Budget `headwaters-monthly` | $2 a month; emails you if actual spend passes $1. Warns only; never stops anything. | `infra/budget.bicep` |
 | Cosmos DB `cosmos-headwaters-…` (free tier) | The CRM's database: contacts, follow-ups, actions, resumes, applications, application events. Capped at the free 1,000 RU/s. | `infra/database.bicep` |
 | Function `/api/contact` | Receives the contact form and saves the lead to the CRM with a 7-day follow-up. | `api/src/lib/contact.js` |
 | Function `/api/crm/...` | The CRM page's API. Only the `owner` role gets in. | `api/src/lib/crm-api.js` |
@@ -37,13 +37,15 @@ scripts/azure/04-connect-github.sh         # give GitHub Actions the deploy toke
 scripts/azure/05-app-settings.sh           # connect the functions to the database
 scripts/azure/06-invite-owner.sh           # give your Microsoft account the owner role
 scripts/azure/07-copy-from-supabase.sh     # one time: copy the old CRM data over (optional)
-scripts/azure/03-deploy.sh --preview dns   # the domain's DNS zone (about $0.50 a month)
-scripts/azure/03-deploy.sh --apply dns
 scripts/azure/08-custom-domain.sh          # put the site on the domain and www
 ```
 
-Then set the four nameservers that step 8 prints at Name.com (Domain >
-Nameservers). Until then, the zone in Azure does nothing.
+The domain's DNS stays at Netlify, where it was bought, along with the
+Microsoft 365 email records. Step 8 prints what to enter in Netlify's DNS panel:
+two `_dnsauth` TXT records first (Azure then marks the names Ready and issues
+HTTPS), then an ALIAS for the bare domain and a CNAME for `www`, both pointing
+at the site's `*.azurestaticapps.net` address. Remove the domain from the old
+Netlify site before adding those two, or Netlify puts its own records back.
 
 The next push to `main` (or a re-run of the latest "Deploy to Azure" workflow)
 publishes the site at the `*.azurestaticapps.net` address that step 4 prints.
@@ -105,6 +107,4 @@ az staticwebapp appsettings list -n swa-headwaters -g rg-headwaters --query 'pro
 
 ## Still to come
 
-- Switching headwatersadvisorymn.com's nameservers from Netlify to Azure DNS.
-  `infra/dns.bicep` copies every existing record, including the Microsoft 365
-  email records (MX, SPF, MS= verification, autodiscover, DKIM, DMARC).
+- Retiring the old Netlify site and Supabase project once the domain is on Azure.

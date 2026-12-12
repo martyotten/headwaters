@@ -1,19 +1,23 @@
 #!/usr/bin/env bash
 # Step 8: put the site on headwatersadvisorymn.com (and www).
 #
-# Run after 03-deploy.sh --apply dns. For each name it asks Static Web Apps
-# for a validation token and stores it as a _dnsauth TXT record in the Azure
-# DNS zone. Azure checks that record, then issues a free HTTPS certificate.
-# The check can only pass once the nameservers at Name.com point at Azure,
-# so it's fine to run this before or right after switching them; Azure keeps
-# retrying for up to a few days.
+# The domain's DNS stays at Netlify (where the domain was bought), including
+# the Microsoft 365 email records. This script asks Static Web Apps to add
+# both names and prints the records to enter in Netlify's DNS panel:
+#   1. two _dnsauth TXT records, which prove you own the domain. Add these
+#      first; Azure then shows the names as Ready and issues free HTTPS.
+#   2. then the website records: an ALIAS for the bare domain and a CNAME for
+#      www, both pointing at the site's *.azurestaticapps.net address.
+# The validation tokens aren't secrets: they end up in public DNS.
 #
 #   scripts/azure/08-custom-domain.sh          start (or re-check) validation
 set -euo pipefail
 source "$(dirname "$0")/config.sh"
 
 ZONE="${ZONE:-headwatersadvisorymn.com}"
+target=$(az staticwebapp show --name "$SITE_NAME" --resource-group "$RESOURCE_GROUP" --query defaultHostname -o tsv)
 
+records=()
 for host in "$ZONE" "www.$ZONE"; do
   record="_dnsauth"
   [ "$host" = "$ZONE" ] || record="_dnsauth.${host%%.$ZONE}"
@@ -29,21 +33,20 @@ for host in "$ZONE" "www.$ZONE"; do
     [ -n "$token" ] && break
     sleep 10
   done
-  if [ -z "$token" ]; then
-    status=$(az staticwebapp hostname show --name "$SITE_NAME" --resource-group "$RESOURCE_GROUP" --hostname "$host" --query status -o tsv 2>/dev/null || echo unknown)
-    echo "No validation token for $host (status: $status). If it says Ready, it's already done."
-    continue
+  if [ -n "$token" ]; then
+    records+=("TXT    $record    $token")
+  else
+    echo "No validation token for $host. If its status below says Ready, it's already done."
   fi
-
-  step "Saving TXT $record.$ZONE"
-  az network dns record-set txt delete --resource-group "$RESOURCE_GROUP" --zone-name "$ZONE" --name "$record" --yes >/dev/null 2>&1 || true
-  az network dns record-set txt add-record --resource-group "$RESOURCE_GROUP" --zone-name "$ZONE" \
-    --record-set-name "$record" --value "$token" --query fqdn -o tsv
 done
 
 echo
-echo "Status (Validating -> Ready once Name.com points at Azure):"
-az staticwebapp hostname list --name "$SITE_NAME" --resource-group "$RESOURCE_GROUP" --query "[].{name:name, status:status}" -o table
+echo "Add in Netlify DNS first (leave the email records alone):"
+[ "${#records[@]}" -eq 0 ] || printf '  %s\n' "${records[@]}"
 echo
-echo "Nameservers to set at Name.com:"
-az network dns zone show --resource-group "$RESOURCE_GROUP" --name "$ZONE" --query nameServers -o tsv
+echo "Then, once both names are Ready, replace the website records with:"
+echo "  ALIAS  (bare domain)  $target"
+echo "  CNAME  www            $target"
+echo
+echo "Status (Validating -> Ready):"
+az staticwebapp hostname list --name "$SITE_NAME" --resource-group "$RESOURCE_GROUP" --query "[].{name:name, status:status}" -o table

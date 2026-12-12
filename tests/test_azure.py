@@ -63,7 +63,7 @@ class TestInfra(unittest.TestCase):
         loc = re.search(r'LOCATION="([^"]+)"', cfg).group(1)
         self.assertIn(f"param location = '{loc}'", params)
 
-    def test_budget_alerts_past_planned_dns_cost(self):
+    def test_budget_alerts_past_one_dollar(self):
         src = read("infra", "budget.bicep")
         self.assertIn("targetScope = 'subscription'", src)
         self.assertRegex(src, r"param amount int = 2\b")
@@ -108,33 +108,20 @@ class TestInfra(unittest.TestCase):
         self.assertNotRegex(src, r"echo .*apiKey")
 
 
-class TestDns(unittest.TestCase):
-    """Moving DNS must not break Microsoft 365 email: these records are copied
-    exactly from the old zone."""
+class TestCustomDomain(unittest.TestCase):
+    """DNS stays at Netlify, so the email records are never touched by Azure."""
 
     def setUp(self):
-        self.src = read("infra", "dns.bicep")
+        self.src = read("scripts", "azure", "08-custom-domain.sh")
 
-    def test_email_records_are_kept(self):
-        for needed in (
-            "exchange: 'headwatersadvisorymn-com.mail.protection.outlook.com'",
-            "'v=spf1 include:spf.protection.outlook.com -all'",
-            "'MS=ms38850126'",
-            "cname: 'autodiscover.outlook.com'",
-            "name: 'selector1._domainkey'",
-            "name: 'selector2._domainkey'",
-            "'v=DMARC1; p=none; rua=mailto:marty@headwatersadvisorymn.com'",
-        ):
-            with self.subTest(record=needed):
-                self.assertIn(needed, self.src)
+    def test_uses_txt_validation_and_prints_records(self):
+        self.assertIn("--validation-method dns-txt-token", self.src)
+        self.assertIn('echo "  ALIAS  (bare domain)  $target"', self.src)
+        self.assertIn('echo "  CNAME  www            $target"', self.src)
 
-    def test_website_points_at_the_static_web_app(self):
-        self.assertIn("targetResource: {\n      id: site.id", self.src)
-        self.assertIn("cname: site.properties.defaultHostname", self.src)
-
-    def test_dns_is_only_deployed_by_name(self):
-        src = read("scripts", "azure", "03-deploy.sh")
-        self.assertIn('if [ "$target" = dns ]; then', src)
+    def test_no_azure_dns_zone(self):
+        self.assertFalse(os.path.exists(os.path.join(ROOT, "infra", "dns.bicep")))
+        self.assertNotIn("az network dns", self.src)
 
 
 class TestWorkflow(unittest.TestCase):

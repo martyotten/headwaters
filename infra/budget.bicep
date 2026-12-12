@@ -1,10 +1,9 @@
 // A monthly cost budget on the whole subscription, with email alerts.
 //
-// Budgets are free. This one is $2 a month. The only planned spend is Azure
-// DNS (about $0.50 a month), so it emails you if actual spend passes $1 (50%),
-// which would mean something unplanned is costing money, and again if Azure
-// forecasts the month will go over $2. A budget only warns; it never stops
-// anything.
+// Budgets are free. This one is $2 a month. Everything planned is free, so it
+// emails you if actual spend passes $1 (50%), which would mean something
+// unplanned is costing money, and again if Azure forecasts the month will go
+// over $2. A budget only warns; it never stops anything.
 
 targetScope = 'subscription'
 
