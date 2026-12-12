@@ -11,7 +11,6 @@ import tempfile
 import shutil
 import unittest
 
-from test_crm import headers_for
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -33,13 +32,6 @@ def route_headers(route):
 
 
 class TestStaticWebAppConfig(unittest.TestCase):
-    def test_crm_headers_match_netlify(self):
-        # While both hosts run, the CRM must get the same private headers on each.
-        for path in ("/crm", "/crm/*"):
-            with self.subTest(path=path):
-                self.assertTrue(route_headers(path), f"no route for {path}")
-                self.assertEqual(route_headers(path), headers_for(path))
-
     def test_crm_csp_is_strict(self):
         csp = route_headers("/crm/*").get("content-security-policy", "")
         self.assertIn("frame-ancestors 'none'", csp)
@@ -101,10 +93,14 @@ class TestInfra(unittest.TestCase):
                     self.assertIn("set -euo pipefail", read("scripts", "azure", name))
                     self.assertTrue(os.access(os.path.join(folder, name), os.X_OK))
 
-    def test_app_settings_are_prompted_not_passed(self):
+    def test_database_key_is_read_from_azure_not_typed(self):
         src = read("scripts", "azure", "05-app-settings.sh")
-        self.assertIn("read -r -s", src)  # the secret key isn't echoed
-        self.assertNotRegex(src, r"\$1|\$\{1")  # no values on the command line
+        self.assertIn("az cosmosdb keys list", src)
+        self.assertNotRegex(src, r"echo .*\$key")
+
+    def test_supabase_key_is_prompted_hidden(self):
+        src = read("scripts", "azure", "07-copy-from-supabase.sh")
+        self.assertIn("read -r -s", src)
 
     def test_token_is_never_printed(self):
         src = read("scripts", "azure", "04-connect-github.sh")
@@ -139,7 +135,7 @@ class TestBuild(unittest.TestCase):
         tmp = tempfile.mkdtemp()
         try:
             for item in os.listdir(ROOT):
-                if item in (".git", "dist"):
+                if item in (".git", "dist", "api", ".claude", ".agents", "node_modules"):
                     continue
                 src = os.path.join(ROOT, item)
                 (shutil.copytree if os.path.isdir(src) else shutil.copy2)(src, os.path.join(tmp, item))
@@ -149,7 +145,7 @@ class TestBuild(unittest.TestCase):
             top = set(os.listdir(dist))
             for must in ("index.html", "privacy.html", "staticwebapp.config.json", "crm"):
                 self.assertIn(must, top)
-            for never in ("tests", "infra", "scripts", "supabase", "netlify", "_headers", ".github"):
+            for never in ("tests", "infra", "scripts", "api", ".github", ".claude", "openspec"):
                 self.assertNotIn(never, top)
             self.assertTrue(os.path.isfile(os.path.join(dist, "crm", "index.html")))
         finally:

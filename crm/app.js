@@ -1,19 +1,20 @@
 // Headwaters CRM: contacts, follow-ups, an actions log and a job search
 // tracker (applications and resume versions), for one owner.
 //
-// All data lives in Supabase. Row-level security (supabase/setup.sql) makes
-// the database return only the signed-in owner's rows. Everything shown on
-// the page is inserted as text (never as HTML), so stored notes can't run
-// code in the page.
+// Data lives in Azure Cosmos DB behind the CRM API (/api/crm, see api/).
+// Azure Static Web Apps signs you in with Microsoft and lets only the
+// "owner" role load this page or call the API. Everything shown on the page
+// is inserted as text (never as HTML), so stored notes can't run code in it.
 (function () {
   "use strict";
 
-  const cfg = window.CRM_CONFIG || {};
   const J = window.CRM_JOBS;
   const app = document.getElementById("app");
   const nav = document.getElementById("nav");
   let db = null;
-  let session = null;
+  let session = null; // the signed-in owner, from /.auth/me
+  const LOGIN = "/.auth/login/aad?post_login_redirect_uri=/crm/";
+  const LOGOUT = "/.auth/logout?post_logout_redirect_uri=/";
   let flash = null; // {text, err} shown once on the next render
 
   // ---- small helpers ------------------------------------------------------
@@ -60,7 +61,7 @@
          h("p", {}, h("a", { href: "#/" }, "Back to Today")));
   }
 
-  // Throw on a Supabase error so callers can use try/catch.
+  // Throw on an API error so callers can use try/catch.
   function ok(result) {
     if (result.error) throw result.error;
     return result.data;
@@ -133,11 +134,10 @@
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
-  // The job search tables were added after the CRM first went live. Until the
-  // owner runs the updated setup.sql, Supabase reports them as missing.
+  // If the API doesn't know a job search collection yet, show the setup note
+  // instead of an error.
   function missingTable(err) {
-    return !!err && (err.code === "PGRST205" || err.code === "42P01" ||
-      /could not find the table|relation .* does not exist/i.test(err.message || ""));
+    return !!err && err.status === 404 && /unknown collection/i.test(err.message || "");
   }
   // For pages that only show job data on the side (Today, a contact).
   async function optional(query) {
@@ -176,48 +176,19 @@
   };
 
   async function setDone(f, done) {
-    ok(await db.from("followups")
-      .update({ done, done_at: done ? new Date().toISOString() : null }).eq("id", f.id));
+    // The server stamps done_at when done changes.
+    ok(await db.from("followups").update({ done }).eq("id", f.id));
   }
 
   // ---- views --------------------------------------------------------------
 
-  function notConfigured() {
-    nav.hidden = true;
-    show(h("div", { class: "card signin" },
-      h("h1", {}, "Almost ready"),
-      h("p", {}, "This CRM isn't connected to its database yet. Add the Supabase project URL and publishable key to crm/config.js.")));
-  }
-
   function signInView(note) {
     nav.hidden = true;
-    const email = h("input", { id: "email", name: "email", type: "email", required: true, autocomplete: "email" });
-    const form = h("form", {
-      onsubmit: async (e) => {
-        e.preventDefault();
-        busy(form, true);
-        const { error } = await db.auth.signInWithOtp({
-          email: email.value.trim(),
-          options: { shouldCreateUser: false, emailRedirectTo: location.origin + "/crm/" },
-        });
-        busy(form, false);
-        if (!error) {
-          flash = { text: "Sign-in link sent to " + email.value.trim() + ". Check your inbox (and spam), then open it on this device." };
-        } else if (error.status === 429 || /rate limit/i.test(error.message || "")) {
-          flash = { text: "Too many sign-in emails were requested recently, so Supabase is holding off. Wait a few minutes and try again, or use the most recent link you received.", err: true };
-        } else if (error.code === "otp_disabled" || /signups not allowed/i.test(error.message || "")) {
-          flash = { text: "That email doesn't have access. Check it matches the user you added in Supabase.", err: true };
-        } else {
-          flash = { text: "Couldn't send the link: " + (error.message || "unknown error") + (error.status ? " (" + error.status + ")" : ""), err: true };
-        }
-        signInView();
-      },
-    }, field("Email", email), h("p", {}, h("button", { class: "btn", type: "submit" }, "Email me a sign-in link")));
     show(h("div", { class: "card signin" },
       h("h1", {}, "Sign in"),
       note ? h("p", { class: "msg err" }, note) : null,
-      h("p", { class: "muted small" }, "This area is private. You'll get a one-time link by email."),
-      form));
+      h("p", { class: "muted small" }, "This area is private. Sign in with your Microsoft work account."),
+      h("p", {}, h("a", { class: "btn", href: LOGIN }, "Sign in with Microsoft"))));
   }
 
   function followupItem(f, opts) {
@@ -476,7 +447,7 @@
     show(h("h1", {}, "Jobs"),
       h("div", { class: "card" },
         h("h2", {}, "One setup step first"),
-        h("p", {}, "The job search tables aren't in your database yet. In Supabase, open SQL Editor, click New query, paste in all of the latest supabase/setup.sql from the site's repository, and click Run. Your contacts aren't touched."),
+        h("p", {}, "The job search collections aren't in the database yet. Run scripts/azure/03-deploy.sh --apply database from the site's repository. Your contacts aren't touched."),
         h("p", {}, h("button", { type: "button", class: "btn ghost", onclick: () => render() }, "I've run it, try again"))));
   }
 
@@ -805,38 +776,18 @@
   }
 
   async function start() {
-    if (!cfg.supabaseUrl || !cfg.supabaseKey || !window.supabase) return notConfigured();
+    // Azure only serves this page to the signed-in owner; /.auth/me says who that is.
+    const res = await fetch("/.auth/me", { credentials: "same-origin", headers: { Accept: "application/json" } });
+    const me = res.ok ? (await res.json()).clientPrincipal : null;
+    session = me && me.userRoles.includes("owner") ? me : null;
 
-    // A failed or expired sign-in link comes back as #error=...
-    let linkError = null;
-    if (/^#error/.test(location.hash)) {
-      const p = new URLSearchParams(location.hash.slice(1));
-      linkError = p.get("error_code") === "otp_expired"
-        ? "That sign-in link has expired or was already used. Request a new one below."
-        : "That sign-in link didn't work. Request a new one below.";
-      history.replaceState(null, "", location.pathname);
-    }
-
-    db = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseKey, {
-      auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: "implicit" },
+    db = window.CRM_DB.createClient({
+      onSignedOut: () => { session = null; signInView("Your sign-in has ended. Please sign in again."); },
     });
-    // Waits for the library to read a sign-in link's token from the URL, if any.
-    session = ok(await db.auth.getSession()).session;
-
-    db.auth.onAuthStateChange((event, s) => {
-      const changed = !!s !== !!session;
-      session = s;
-      if (changed) setTimeout(render, 0);
-    });
-    document.getElementById("signout").addEventListener("click", async () => {
-      await db.auth.signOut();
-      session = null;
-      history.replaceState(null, "", location.pathname);
-      signInView();
-    });
+    document.getElementById("signout").addEventListener("click", () => { location.href = LOGOUT; });
     window.addEventListener("hashchange", render);
 
-    if (!session && linkError) return signInView(linkError);
+    if (me && !session) return signInView("This account doesn't have access to the CRM.");
     render();
   }
 
