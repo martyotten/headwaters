@@ -9,27 +9,48 @@ Netlify, with a contact-form function in `netlify/functions/` and a private CRM 
 Every push to `main` can trigger a Netlify production build, and builds cost
 credits. Work on a branch, open a pull request, and leave merging to the owner.
 
+## Required rules
+
+These are not optional, whatever the size of the build.
+
+1. **The person starts Grill Me and OpenSpec.** `/grill-me`, `/openspec-explore`,
+   `/openspec-propose`, `/openspec-apply-change` and `/openspec-archive-change` are
+   started by the person typing them. Do not run them on your own initiative, and do
+   not imitate them (for example, by asking interview questions "in the style of"
+   Grill Me). If one of them would help, suggest that the person type it.
+2. **Stop after the proposal.** After `/openspec-propose`, stop. Summarize the
+   proposal and tasks, and wait for the person to approve the build before writing
+   any code or running `/openspec-apply-change`.
+3. **Review before every PR.** Before opening any pull request, run the built-in
+   `/code-review` and `/security-review` on the branch, fix what they find (or say
+   why not), and include their results in the PR description.
+4. **End with a log.** Finish every build with a short log listing which skills
+   and commands actually ran (invoked through the Skill tool or typed by the
+   person), and which planned ones did not. Do not list a skill whose ideas you
+   only followed.
+
 ## Workflow: plan, spec, build
 
-Three tools are installed in this repo. Use them in this order for any change bigger
-than a typo.
+For any change bigger than a typo:
 
-1. **Plan with Grill Me.** Type `/grill-me` in a fresh conversation (plan mode off)
-   and describe the idea. Claude asks numbered rounds of questions, each with a
+1. **Plan:** the person types `/grill-me` in a fresh conversation (plan mode off)
+   and describes the idea. Claude asks numbered rounds of questions, each with a
    recommended answer, until every decision is settled. It writes no files.
-2. **Spec with OpenSpec.** Run `/openspec-propose <the settled idea>`. It writes a
-   change folder under `openspec/changes/` with `proposal.md`, `design.md`,
-   `tasks.md` and spec deltas. Review and edit those files, or use
-   `/openspec-explore` first if the idea is still fuzzy.
-3. **Build with OpenSpec plus agent-skills.** Run `/openspec-apply-change` to work
-   through `tasks.md`. While it builds, the agent-skills below load on their own
-   when the work matches them; you can also name one ("use the
-   accessibility-engineering skill").
-4. **Finish.** Ask for a review with the `code-review-and-quality` skill, open a PR,
-   and after it merges run `/openspec-archive-change` so the specs in
-   `openspec/specs/` describe the site as it now is.
+2. **Spec:** the person types `/openspec-propose <the settled idea>` (or
+   `/openspec-explore` first if the idea is still fuzzy). It writes a change folder
+   under `openspec/changes/` with `proposal.md`, `design.md`, `tasks.md` and spec
+   deltas. Then stop (rule 2).
+3. **Build:** once approved, the person types `/openspec-apply-change`. While
+   building, invoke the matching agent-skills below through the Skill tool:
+   `frontend-ui-engineering` for any page or style change,
+   `accessibility-engineering` before finishing UI work, `performance-optimization`
+   for images, fonts or load time, `incremental-implementation` for multi-file
+   work, and `test-driven-development` for any change in behavior.
+4. **Finish:** run `/code-review` and `/security-review` (rule 3), open a PR, post
+   the log (rule 4). After it merges, the person types `/openspec-archive-change`
+   so `openspec/specs/` describes the site as it now is.
 
-Small fixes can skip straight to step 3 without a spec.
+Small fixes can skip steps 1 and 2. Rules 3 and 4 still apply.
 
 ## Installed skills (`.claude/skills/`)
 
@@ -39,8 +60,9 @@ Small fixes can skip straight to step 3 without a spec.
   `openspec-sync-specs`, `openspec-archive-change`
 - agent-skills (addyosmani, MIT), subset for a static site:
   `frontend-ui-engineering`, `accessibility-engineering`, `performance-optimization`,
-  `incremental-implementation`, `test-driven-development`, `code-review-and-quality`,
-  `security-and-hardening`
+  `incremental-implementation`, `test-driven-development`.
+  `code-review-and-quality` and `security-and-hardening` were removed because the
+  built-in `/code-review` and `/security-review` cover them.
 
 Versions are pinned in `skills-lock.json`. Update with `npx skills update -p`, and
 OpenSpec with `openspec update` (needs Node 22.20+; set `OPENSPEC_TELEMETRY=0` to
