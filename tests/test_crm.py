@@ -144,7 +144,8 @@ class TestDatabaseSetup(unittest.TestCase):
         self.tables = re.findall(r"create table if not exists public\.(\w+)", self.sql)
 
     def test_expected_tables(self):
-        self.assertEqual(sorted(self.tables), ["actions", "contacts", "followups"])
+        self.assertEqual(sorted(self.tables), ["actions", "application_events", "applications",
+                                               "contacts", "followups", "resumes"])
 
     def test_every_table_is_locked_to_its_owner(self):
         for t in self.tables:
@@ -167,8 +168,37 @@ class TestDatabaseSetup(unittest.TestCase):
 
     def test_anonymous_visitors_get_nothing(self):
         self.assertIn("revoke all on public.contacts, public.followups, public.actions from anon", self.sql)
+        self.assertIn("revoke all on public.resumes, public.applications, public.application_events from anon", self.sql)
         self.assertNotRegex(self.sql, r"grant [^;]* to anon")
         self.assertNotRegex(self.sql, r"using \(\s*true\s*\)")
+
+    def test_job_search_tables_stay_away_from_the_form_function(self):
+        # Job applications are never written by the website form, so the
+        # secret key gets no access to them.
+        for t in ("resumes", "applications", "application_events"):
+            with self.subTest(table=t):
+                self.assertNotRegex(self.sql, rf"grant [^;]*public\.{t}[^;]* to service_role")
+
+    def test_links_only_to_the_owners_own_rows(self):
+        apps = re.search(r'create policy "[^"]+" on public\.applications\b(.*?);', self.sql, re.S).group(1)
+        self.assertIn("from public.contacts c", apps)
+        self.assertIn("from public.resumes r", apps)
+        events = re.search(r'create policy "[^"]+" on public\.application_events\b(.*?);', self.sql, re.S).group(1)
+        self.assertIn("from public.applications a", events)
+
+    def test_used_resume_versions_cannot_be_deleted(self):
+        self.assertRegex(self.sql, r"resume_id\s+uuid references public\.resumes \(id\) on delete restrict")
+
+
+class TestNoPersonalDataCommitted(unittest.TestCase):
+    def test_no_resume_files_in_repo(self):
+        skip = {".git", "node_modules", ".agents", ".claude"}
+        for dirpath, dirs, files in os.walk(ROOT):
+            dirs[:] = [d for d in dirs if d not in skip]
+            for name in files:
+                with self.subTest(file=name):
+                    self.assertNotRegex(name.lower(), r"\.(pdf|docx?|rtf|odt|pages)$",
+                                        "resume-like files must not be committed; the site is public")
 
 
 if __name__ == "__main__":
