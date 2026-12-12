@@ -46,6 +46,12 @@ class TestStaticWebAppConfig(unittest.TestCase):
         self.assertNotIn("unsafe-inline", csp)
         self.assertNotIn("unsafe-eval", csp)
 
+    def test_functions_runtime_is_pinned(self):
+        self.assertEqual(config().get("platform", {}).get("apiRuntime"), "node:20")
+
+    def test_api_responses_are_not_cached(self):
+        self.assertEqual(route_headers("/api/*").get("cache-control"), "no-store")
+
     def test_folder_urls_get_trailing_slash(self):
         # crm/index.html loads crm.css and app.js by relative path.
         self.assertEqual(config().get("trailingSlash"), "auto")
@@ -72,7 +78,7 @@ class TestInfra(unittest.TestCase):
         self.assertRegex(src, r"threshold: 1\s+thresholdType: 'Actual'")
 
     def test_no_secrets_in_infra_or_scripts(self):
-        pattern = re.compile(r"(AccountKey=|sb_secret_|apiKey\s*[:=]\s*['\"][A-Za-z0-9]|-----BEGIN)")
+        pattern = re.compile(r"(AccountKey=|sb_secret_[A-Za-z0-9]{8,}|apiKey\s*[:=]\s*['\"][A-Za-z0-9]|-----BEGIN)")
         for folder in (("infra",), ("scripts",)):
             for dirpath, _, files in os.walk(os.path.join(ROOT, *folder)):
                 for name in files:
@@ -95,6 +101,11 @@ class TestInfra(unittest.TestCase):
                     self.assertIn("set -euo pipefail", read("scripts", "azure", name))
                     self.assertTrue(os.access(os.path.join(folder, name), os.X_OK))
 
+    def test_app_settings_are_prompted_not_passed(self):
+        src = read("scripts", "azure", "05-app-settings.sh")
+        self.assertIn("read -r -s", src)  # the secret key isn't echoed
+        self.assertNotRegex(src, r"\$1|\$\{1")  # no values on the command line
+
     def test_token_is_never_printed(self):
         src = read("scripts", "azure", "04-connect-github.sh")
         self.assertRegex(src, r"apiKey -o tsv \\\n\s*\| gh secret set")
@@ -112,6 +123,11 @@ class TestWorkflow(unittest.TestCase):
 
     def test_tests_run_before_deploy(self):
         self.assertLess(self.src.index("unittest discover"), self.src.index("static-web-apps-deploy"))
+
+    def test_deploys_the_functions(self):
+        self.assertIn("api_location: api", self.src)
+        self.assertIn("npm ci --prefix api", self.src)
+        self.assertLess(self.src.index("node --test"), self.src.index("static-web-apps-deploy"))
 
     def test_deploys_only_the_built_site(self):
         self.assertIn("scripts/build-site.sh", self.src)

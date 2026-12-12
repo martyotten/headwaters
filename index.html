@@ -113,6 +113,8 @@ textarea{min-height:140px;resize:vertical}
 form .btn{justify-content:center}
 .hidden{display:none}
 .form-note{font-size:15px;color:var(--muted)}
+.form-status{font-size:16px;font-weight:600;margin:0}
+.form-status.error{color:#9B2C2C}
 .reach{list-style:none;padding:0;margin:40px 0 0;font-size:18px}
 .reach li{display:flex;align-items:center;gap:14px;padding:16px 0;border-top:1px solid var(--rule-dark);color:var(--fog)}
 .reach svg{flex:none;width:20px;height:20px;stroke:var(--stone-light);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -296,9 +298,7 @@ Headwaters Advisory Group
 <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span>Minneapolis–St. Paul, MN</span></li>
 </ul>
 </div>
-<form name="contact" method="POST" data-netlify="true" netlify-honeypot="bot-field">
-<input type="hidden" name="form-name" value="contact">
-<input type="hidden" name="subject" data-remove-prefix value="New website inquiry from headwatersadvisorymn.com">
+<form name="contact" method="POST" action="/api/contact">
 <p class="hidden"><label>Don't fill this out: <input name="bot-field"></label></p>
 <div class="form-row">
 <label>Your name<input type="text" name="name" autocomplete="name" required></label>
@@ -310,6 +310,7 @@ Headwaters Advisory Group
 </div>
 <label>What are you trying to change?<textarea name="message" required></textarea></label>
 <button class="btn btn-primary" type="submit">Send message <span class="arrow" aria-hidden="true">→</span></button>
+<p class="form-status" role="status" aria-live="polite" hidden></p>
 <p class="form-note">We only use what you send to reply to you. See our <a href="privacy.html">privacy notice</a>.</p>
 </form>
 </div>
