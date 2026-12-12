@@ -7,7 +7,7 @@
 ## 2. Assets
 
 - [x] 2.1 Create `marty-otten.jpg` (1000 px tall) and `marty-otten-640.jpg` from the supplied headshot with all metadata stripped; verify sizes and that Pillow reports no EXIF, and add a test that the files carry no EXIF
-- [ ] 2.2 Generate a new 1200x630 `og-image.png` with the new headline in the Riverstone palette; verify the existing og-image size test passes and view the image
+- [x] 2.2 Generate a new 1200x630 `og-image.png` with the new headline in the Riverstone palette; verify the existing og-image size test passes and view the image
 
 ## 3. Shared header and privacy page
 
