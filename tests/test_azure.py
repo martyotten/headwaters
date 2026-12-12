@@ -164,6 +164,15 @@ class TestBuild(unittest.TestCase):
             for never in ("tests", "infra", "scripts", "api", ".github", ".claude", "openspec"):
                 self.assertNotIn(never, top)
             self.assertTrue(os.path.isfile(os.path.join(dist, "crm", "index.html")))
+            # Every local file the public pages load must be in dist/.
+            for page in ("index.html", "privacy.html"):
+                with open(os.path.join(dist, page), encoding="utf-8") as f:
+                    html = f.read()
+                refs = set(re.findall(r'(?:src|href)="([^"#?:]+\.(?:jpg|jpeg|png|svg|webp|css|js))"', html))
+                refs |= {u.split()[0] for s in re.findall(r'srcset="([^"]+)"', html) for u in s.split(",")}
+                for ref in refs:
+                    with self.subTest(page=page, ref=ref):
+                        self.assertTrue(os.path.isfile(os.path.join(dist, ref)), f"{ref} missing from dist/")
         finally:
             shutil.rmtree(tmp)
 

@@ -6,6 +6,6 @@ cd "$(dirname "$0")/.."
 
 rm -rf dist
 mkdir -p dist
-cp ./*.html ./*.css ./*.js ./*.svg ./*.png staticwebapp.config.json dist/
+cp ./*.html ./*.css ./*.js ./*.svg ./*.png ./*.jpg staticwebapp.config.json dist/
 cp -R crm dist/crm
 echo "Built dist/ ($(find dist -type f | wc -l | tr -d ' ') files)"
