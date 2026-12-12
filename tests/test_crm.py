@@ -103,7 +103,7 @@ class TestCrmConfig(unittest.TestCase):
         self.assertEqual(payload.get("role"), "anon", "only the anon key may be committed")
 
     def test_no_secrets_anywhere_in_crm(self):
-        dirs = [CRM, os.path.join(ROOT, "netlify")]
+        dirs = [CRM, os.path.join(ROOT, "netlify"), os.path.join(ROOT, "api", "src")]
         for dirpath, _, files in (w for d in dirs for w in os.walk(d)):
             for name in files:
                 if "vendor" in dirpath:
@@ -118,10 +118,10 @@ class TestCrmConfig(unittest.TestCase):
 
 class TestFormFunction(unittest.TestCase):
     def test_secret_key_comes_from_environment(self):
-        src = read("netlify", "functions", "submission-created.js")
+        src = read("api", "src", "lib", "crm-supabase.js")
         for var in ("SUPABASE_URL", "SUPABASE_SECRET_KEY", "CRM_OWNER_ID"):
             self.assertIn(var, src)
-        self.assertIn("process.env", src)
+        self.assertIn("process.env", read("api", "src", "lib", "contact.js"))
 
 
 class TestHeaders(unittest.TestCase):

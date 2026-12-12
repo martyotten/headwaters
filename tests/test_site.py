@@ -163,7 +163,7 @@ class TestSocialPreview(unittest.TestCase):
 
 
 class TestContactForm(unittest.TestCase):
-    """Netlify only detects a form when this markup is in the deployed HTML."""
+    """The form posts to the Azure function at /api/contact (api/src/lib/contact.js)."""
 
     def setUp(self):
         self.page = parse("index.html")
@@ -171,22 +171,19 @@ class TestContactForm(unittest.TestCase):
         self.assertEqual(len(forms), 1, "expected exactly one form named 'contact'")
         self.form = forms[0]
 
-    def test_netlify_attributes(self):
-        self.assertEqual(self.form.get("data-netlify"), "true")
+    def test_posts_to_azure_function(self):
         self.assertEqual(self.form.get("method", "").upper(), "POST")
-        self.assertEqual(self.form.get("netlify-honeypot"), "bot-field")
+        self.assertEqual(self.form.get("action"), "/api/contact")
 
-    def test_hidden_form_name_field(self):
-        hidden = self.page.find("input", type="hidden", name="form-name")
-        self.assertEqual(len(hidden), 1)
-        self.assertEqual(hidden[0].get("value"), self.form["name"])
+    def test_no_netlify_form_markup_left(self):
+        self.assertNotIn("data-netlify", self.form)
+        self.assertNotIn("netlify-honeypot", self.form)
+        self.assertFalse(self.page.find("input", name="form-name"))
 
-    def test_notification_subject_line(self):
-        # Netlify uses this as the subject of the submission notification email.
-        subject = self.page.find("input", type="hidden", name="subject")
-        self.assertEqual(len(subject), 1)
-        self.assertTrue(subject[0].get("value"))
-        self.assertIn("data-remove-prefix", subject[0])
+    def test_has_live_status_message(self):
+        status = self.page.find("p", **{"class": "form-status"})
+        self.assertEqual(len(status), 1)
+        self.assertEqual(status[0].get("role"), "status")
 
     def test_honeypot_field_exists(self):
         self.assertTrue(self.page.find("input", name="bot-field"))
