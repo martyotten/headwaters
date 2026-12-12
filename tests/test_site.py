@@ -269,8 +269,17 @@ class TestPositioning(unittest.TestCase):
                 with self.subTest(page=name, employer=employer):
                     self.assertIsNone(re.search(rf"\b{re.escape(employer)}\b", text))
 
-    def test_title_names_fractional_cio(self):
-        self.assertIn("Fractional CIO", parse("index.html").title)
+    def test_title_names_fractional_technology_leadership(self):
+        self.assertIn("Fractional Technology Leadership", parse("index.html").title)
+
+    def test_one_typeface_and_no_italics(self):
+        for name in PAGES + ["site.css"]:
+            with open(os.path.join(ROOT, name), encoding="utf-8") as f:
+                src = f.read()
+            with self.subTest(file=name):
+                self.assertNotIn("Fraunces", src)
+                self.assertNotIn("italic", src)
+                self.assertNotIn("<em>", src)
 
     def test_required_sections_exist(self):
         ids = parse("index.html").ids

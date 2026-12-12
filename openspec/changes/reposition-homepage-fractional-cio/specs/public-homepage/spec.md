@@ -2,16 +2,16 @@
 
 ## Purpose
 
-Defines what the public Headwaters homepage presents to prospective clients and how they act on it: fractional and interim CIO positioning, proof drawn from Marty Otten's career, engagement options, and an easy way to book an introductory call.
+Defines what the public Headwaters homepage presents to prospective clients and how they act on it: fractional and interim senior technology leadership positioning, proof drawn from Marty Otten's career, engagement options, and an easy way to book an introductory call.
 
 ## ADDED Requirements
 
 ### Requirement: Hero states the offer and the buyer
-The homepage hero SHALL name fractional CIO leadership as the offer, name the industries served (retail, healthcare, life sciences), name Marty Otten as the executive clients work with, and offer a "Book a call" action and a link to how engagements work.
+The homepage hero SHALL name senior technology leadership, part-time, as the offer, name the industries served (retail, healthcare, life sciences), name Marty Otten as the executive clients work with, and offer a "Book a call" action and a link to how engagements work.
 
 #### Scenario: First screen explains the offer
 - **WHEN** a visitor opens the homepage
-- **THEN** the hero headline reads "The CIO your business needs, for the time it needs one." and the lead names fractional CIO leadership, the three industries and Marty Otten
+- **THEN** the hero headline reads "Senior technology leadership, sized to your business." and the lead names a part-time technology executive, the three industries and Marty Otten
 
 #### Scenario: Hero actions
 - **WHEN** a visitor looks at the hero buttons
@@ -36,28 +36,28 @@ The homepage SHALL keep the existing contact form, posting to `/api/contact` wit
 - **THEN** they pass without modification
 
 ### Requirement: Proof bar uses real figures
-Below the hero, the homepage SHALL show four figures taken from Marty's resume: 25 years leading technology, a $3B+ business led as divisional CIO serving 6M+ members, 400+ engineers and product people led, and $36M in new annual revenue from customer data and e-commerce work.
+Below the hero, the homepage SHALL show four figures taken from Marty's resume: 25 years leading technology, a $3B+ business whose technology Marty led, serving 6M+ members, 400+ engineers and product people led, and $36M in new annual revenue from customer data and e-commerce work.
 
 #### Scenario: Old facts row is gone
 - **WHEN** a visitor views the area below the hero
 - **THEN** the four resume figures appear and "Ways we help" and "Business days to hear back" do not
 
 ### Requirement: Target clients are named
-The homepage SHALL say it serves mid-market companies of roughly $25M to $500M in revenue and divisions of larger enterprises, and SHALL list signs that a company needs a fractional CIO.
+The homepage SHALL say it serves mid-market companies of roughly $25M to $500M in revenue and divisions of larger enterprises, and SHALL list signs that a company needs fractional technology leadership.
 
 #### Scenario: Who it's for
 - **WHEN** a visitor reads the "Who it's for" section
-- **THEN** it states the revenue range and lists six signs, including a departed CIO and a board asking about AI
+- **THEN** it states the revenue range and lists six signs, including a departed head of technology and a board asking about AI
 
 ### Requirement: Three engagements are described
-The homepage SHALL describe three engagements, in this order: Technology assessment and roadmap, Fractional CIO (labelled "Most common"), and Interim CIO. Each SHALL state what the client receives and its typical time commitment, and SHALL NOT state a price.
+The homepage SHALL describe three engagements, in this order: Technology assessment and roadmap, Fractional technology leadership (labelled "Most common"), and Interim technology leadership. Each SHALL state what the client receives and its typical time commitment, and SHALL NOT state a price.
 
 #### Scenario: Engagement cards
 - **WHEN** a visitor reads the Services section
-- **THEN** three engagements appear with deliverables and typical time, Fractional CIO is marked "Most common", and no dollar price is shown
+- **THEN** three engagements appear with deliverables and typical time, Fractional technology leadership is marked "Most common", and no dollar price is shown
 
 ### Requirement: Comparison with alternatives
-The homepage SHALL compare a full-time CIO, a large consulting firm, a managed service provider and a Headwaters fractional CIO in an accessible data table with column and row headers.
+The homepage SHALL compare a full-time technology executive, a large consulting firm, a managed service provider and Headwaters fractional leadership in an accessible data table with column and row headers.
 
 #### Scenario: Table is readable by assistive technology
 - **WHEN** a screen reader user reaches the comparison
@@ -92,7 +92,7 @@ The homepage SHALL explain how an engagement runs in four steps: a free 30-minut
 - **THEN** four steps appear in that order
 
 ### Requirement: FAQ with native disclosure
-The homepage SHALL answer common questions (what a fractional CIO is, time commitment, difference from an MSP, working with an existing IT leader, on-site work, cost, ending the engagement) using native expand/collapse elements that work without JavaScript.
+The homepage SHALL answer common questions (what fractional technology leadership is, time commitment, difference from an MSP, working with an existing IT leader, on-site work, cost, ending the engagement) using native expand/collapse elements that work without JavaScript.
 
 #### Scenario: FAQ works without script
 - **WHEN** JavaScript is disabled and a visitor activates a question
@@ -106,11 +106,11 @@ The homepage navigation SHALL link to Services, How it works, Results, About Mar
 - **THEN** every `#` link on the homepage matches an element id
 
 ### Requirement: Link previews and search text match the positioning
-The homepage title, meta description and Open Graph and Twitter tags SHALL describe fractional CIO leadership, and the preview image SHALL be a 1200 by 630 PNG showing the new headline in the Riverstone look.
+The homepage title, meta description and Open Graph and Twitter tags SHALL describe fractional senior technology leadership, and the preview image SHALL be a 1200 by 630 PNG showing the new headline in the Riverstone look.
 
 #### Scenario: Title and preview
 - **WHEN** the homepage head is inspected
-- **THEN** the title contains "Fractional CIO" and the og:image is a 1200 by 630 PNG
+- **THEN** the title contains "Fractional Technology Leadership" and the og:image is a 1200 by 630 PNG
 
 ### Requirement: Privacy notice lists the services used
 The privacy notice SHALL name Microsoft Bookings as the service used to schedule calls and SHALL name Azure Cosmos DB, not Supabase, as the contact database host.
@@ -118,3 +118,10 @@ The privacy notice SHALL name Microsoft Bookings as the service used to schedule
 #### Scenario: Privacy notice is current
 - **WHEN** a visitor reads the privacy notice's list of services
 - **THEN** it includes Microsoft Bookings and Azure Cosmos DB and does not mention Supabase
+
+### Requirement: One consistent typeface
+The public pages SHALL use a single typeface for headings and body text, with no italic text and no change of typeface or style within a sentence; emphasis SHALL come from color or weight only.
+
+#### Scenario: No mixed styles
+- **WHEN** the public pages and shared stylesheet are inspected
+- **THEN** they load one font family, contain no italic styling and no `<em>` emphasis

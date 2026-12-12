@@ -33,6 +33,12 @@
 - [x] 5.3 Correct `openspec/config.yaml` context from Netlify to Azure Static Web Apps; verify `openspec validate --strict` passes
 - [x] 5.4 Run the full suites (`python -m unittest discover -s tests -v` and `node --test tests/*.test.js` after `npm ci --prefix api`) and confirm all pass
 
+## 6. Revision after preview review (2026-12-12)
+
+- [x] 6.1 Switch the public pages to one typeface (Inter) with no italics or `<em>`; verify the new typeface test passes and check desktop and phone screenshots
+- [x] 6.2 Reframe the copy as senior technology leadership (hero, engagements, comparison, FAQ, title and previews), keeping CIO only in factual history and one FAQ answer; verify the title test and the full suites pass
+- [x] 6.3 Regenerate `og-image.png` with the new headline in Inter; verify the og-image size test passes and view the image
+
 ## Workflow follow-up
 
 - Run `/code-review` and `/security-review` on the branch, fix findings, and put their results in the PR description.

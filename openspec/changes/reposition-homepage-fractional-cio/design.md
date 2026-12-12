@@ -13,7 +13,7 @@ The homepage is one hand-written `index.html` with its page-specific CSS in an i
 **Non-Goals:**
 - No new pages, no blog, no analytics, no embedded booking widget.
 - No change to the contact form's behavior, the API, the CRM or Azure resources.
-- No restyle of the colors, fonts or logo.
+- No restyle of the colors or logo.
 
 ## Decisions
 
@@ -38,3 +38,8 @@ The homepage is one hand-written `index.html` with its page-specific CSS in an i
 ## Migration Plan
 
 Work on branch `claude/project-thread-3yhvij`; the pull request gets an Azure preview site for Marty to review on desktop and phone. Merging to `main` publishes. Rollback is a revert of the merge commit.
+
+## Revision (2026-12-12, after Marty's review of the preview)
+
+- **Typography:** Marty disliked the serif headings with italic accents ("font changes in the same sentence"). The public pages now use Inter alone, weights 400 to 700, loaded as one variable font from Google Fonts. Headings are 600 weight with tight tracking; the hero accent is color only. Alternatives considered: Source Sans 3 alone (already loaded, but looks plain at display sizes) and keeping Fraunces without italics (still two families). A test guards against Fraunces, italics and `<em>` coming back.
+- **Positioning:** "CIO" is downplayed. The offer is "senior technology leadership"; engagements are Fractional technology leadership and Interim technology leadership; the comparison uses "full-time technology executive". CIO and CTO titles remain only where they are factual history (Meet Marty) and in one FAQ answer for search.

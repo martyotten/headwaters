@@ -1,16 +1,17 @@
 /* Shared styles for the public pages (index.html, privacy.html). "Riverstone" look:
-   warm paper, deep ink, river-stone blue accent, Fraunces headlines over Source Sans 3. */
+   warm paper, deep ink, river-stone blue accent, one typeface (Inter) throughout, accents by color and weight only. */
 :root{
   --paper:#F5F1E8;--paper-2:#ECE6D9;--ink:#17252C;--ink-2:#22343D;--ink-3:#111C21;
   --stone:#3D6782;--stone-dark:#2C4F66;--stone-light:#A9C3D3;
   --muted:#5A6468;--fog:#B9C1C1;--rule:#D9D1C2;--rule-dark:rgba(255,255,255,.14);
   --header-h:76px;
+  --font:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:var(--header-h)}
-body{margin:0;font-family:'Source Sans 3',system-ui,sans-serif;font-size:18px;color:var(--ink);background:var(--paper);line-height:1.6;-webkit-font-smoothing:antialiased}
-h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:400;margin:0;line-height:1.08;letter-spacing:-.015em;color:var(--ink);font-variation-settings:"opsz" 120}
-h3{font-weight:500;letter-spacing:-.005em;font-variation-settings:"opsz" 36}
+body{margin:0;font-family:var(--font);font-size:18px;color:var(--ink);background:var(--paper);line-height:1.6;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:var(--font);font-weight:600;margin:0;line-height:1.12;letter-spacing:-.025em;color:var(--ink)}
+h3{font-weight:600;letter-spacing:-.015em}
 p{margin:0}
 a{color:var(--stone)}a:hover{color:var(--stone-dark)}
 .wrap{max-width:1200px;margin:0 auto;padding:0 40px}
@@ -20,7 +21,7 @@ a{color:var(--stone)}a:hover{color:var(--stone-dark)}
 /* Header: sticky paper bar, logo left, text links right, underlined call to action last. */
 .site-header{position:sticky;top:0;z-index:50;background:rgba(245,241,232,.94);backdrop-filter:saturate(140%) blur(8px);-webkit-backdrop-filter:saturate(140%) blur(8px);border-bottom:1px solid var(--rule)}
 .site-header .wrap{display:flex;align-items:center;justify-content:space-between;gap:24px;min-height:var(--header-h)}
-.logo{display:flex;align-items:center;gap:12px;color:var(--ink);text-decoration:none;font-family:Fraunces,Georgia,serif;font-weight:500;font-size:21px;letter-spacing:-.01em}
+.logo{display:flex;align-items:center;gap:12px;color:var(--ink);text-decoration:none;font-family:var(--font);font-weight:600;font-size:20px;letter-spacing:-.02em}
 .logo:hover{color:var(--ink)}
 .logo svg{flex:none}
 .menu{display:flex;align-items:center;gap:32px;font-size:16px;font-weight:500}
@@ -61,13 +62,13 @@ section{padding:120px 0}
 .site-footer .logo,.site-footer .logo:hover{color:#fff}
 .foot-main{display:grid;grid-template-columns:1.6fr 1fr 1.2fr 1.3fr;gap:48px;padding-top:88px;padding-bottom:64px}
 .foot-brand .logo{margin-bottom:20px}
-.foot-tag{font-family:Fraunces,Georgia,serif;font-style:italic;font-size:21px;color:#fff;margin-bottom:12px}
+.foot-tag{font-family:var(--font);font-weight:500;font-size:19px;color:#fff;margin-bottom:12px}
 .foot-brand p{max-width:340px}
 .social{display:flex;gap:12px;margin-top:24px}
 .social a{width:42px;height:42px;border:1px solid rgba(255,255,255,.18);border-radius:50%;display:flex;align-items:center;justify-content:center;transition:border-color .2s ease,background .2s ease}
 .social a:hover{border-color:var(--stone-light);background:rgba(169,195,211,.08)}
 .social svg{width:18px;height:18px;stroke:var(--stone-light);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.foot-col h2{font-family:'Source Sans 3',sans-serif;font-size:14px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#fff;margin:6px 0 20px}
+.foot-col h2{font-family:var(--font);font-size:14px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#fff;margin:6px 0 20px}
 .foot-col ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
 .foot-col li{line-height:1.45}
 .foot-bottom{border-top:1px solid rgba(255,255,255,.1)}
