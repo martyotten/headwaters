@@ -1,34 +1,49 @@
 #!/usr/bin/env bash
-# Step 3: create or update everything described in infra/main.bicep.
+# Step 3: create or update what infra/*.bicep describes.
 #
-#   scripts/azure/03-deploy.sh --preview   show what would change, change nothing
-#   scripts/azure/03-deploy.sh --apply     make the changes
+#   scripts/azure/03-deploy.sh --preview [site|database]   show what would change
+#   scripts/azure/03-deploy.sh --apply   [site|database]   make the changes
+#
+# site      infra/main.bicep      the Static Web App
+# database  infra/database.bicep  the CRM's Cosmos DB (free tier)
+# Leave the second word out to do both.
 #
 # The preview is Azure's "what-if": + means create, ~ means modify,
-# - means delete, = means no change.
+# - means delete, = means no change. Note: once GitHub is connected, the site
+# preview lists GitHub's own settings (repositoryUrl, branch...) as "-"
+# removals. That's what-if noise: they aren't in the template and a deploy
+# leaves the GitHub connection working.
 set -euo pipefail
 source "$(dirname "$0")/config.sh"
 
 mode="${1:-}"
-args=(--resource-group "$RESOURCE_GROUP" --name headwaters-main
-      --template-file infra/main.bicep --parameters infra/main.bicepparam)
+target="${2:-all}"
 
-case "$mode" in
-  --preview)
-    step "Preview of changes to $RESOURCE_GROUP"
+run() { # run <deployment-name> <template> <params> <query>
+  local name="$1" template="$2" params="$3" query="$4"
+  local args=(--resource-group "$RESOURCE_GROUP" --name "$name" --template-file "$template" --parameters "$params")
+  if [ "$mode" = "--preview" ]; then
+    step "Preview: $template"
     az deployment group what-if "${args[@]}"
-    echo
-    echo "Nothing changed. To apply: scripts/azure/03-deploy.sh --apply"
-    ;;
-  --apply)
-    step "Deploying to $RESOURCE_GROUP"
-    az deployment group create "${args[@]}" \
-      --query 'properties.outputs.{site:siteName.value, address:defaultHostname.value}' -o table
-    echo
-    echo "Next: scripts/azure/04-connect-github.sh"
-    ;;
-  *)
-    echo "Usage: $0 --preview | --apply" >&2
-    exit 2
-    ;;
-esac
+  else
+    step "Deploying: $template"
+    az deployment group create "${args[@]}" --query "$query" -o table
+  fi
+}
+
+case "$mode" in --preview|--apply) ;; *) echo "Usage: $0 --preview|--apply [site|database]" >&2; exit 2 ;; esac
+case "$target" in site|database|all) ;; *) echo "Target must be site, database or left out." >&2; exit 2 ;; esac
+
+if [ "$target" = site ] || [ "$target" = all ]; then
+  run headwaters-main infra/main.bicep infra/main.bicepparam \
+    'properties.outputs.{site:siteName.value, address:defaultHostname.value}'
+fi
+if [ "$target" = database ] || [ "$target" = all ]; then
+  run headwaters-database infra/database.bicep infra/database.bicepparam \
+    'properties.outputs.{database:cosmosName.value, endpoint:cosmosEndpoint.value}'
+fi
+
+echo
+if [ "$mode" = "--preview" ]; then
+  echo "Nothing changed. To apply: $0 --apply${2:+ $2}"
+fi
