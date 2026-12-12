@@ -17,7 +17,8 @@ function strip(doc) {
 let cached = null; // reuse one client per function instance
 
 function cosmosStore(env) {
-  if (cached && cached.key === env.COSMOS_ENDPOINT) return cached.store;
+  const cacheKey = [env.COSMOS_ENDPOINT, env.COSMOS_KEY, env.COSMOS_DATABASE].join("|");
+  if (cached && cached.key === cacheKey) return cached.store;
   const { CosmosClient } = require("@azure/cosmos");
   const client = new CosmosClient({ endpoint: env.COSMOS_ENDPOINT, key: env.COSMOS_KEY });
   const db = client.database(env.COSMOS_DATABASE || "crm");
@@ -58,7 +59,7 @@ function cosmosStore(env) {
       }
     },
   };
-  cached = { key: env.COSMOS_ENDPOINT, store };
+  cached = { key: cacheKey, store };
   return store;
 }
 

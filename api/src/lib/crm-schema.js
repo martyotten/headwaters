@@ -25,7 +25,7 @@ const SCHEMAS = {
       name: t.text(200, { required: true }),
       company: t.text(200),
       title: t.text(200),
-      email: t.text(320),
+      email: t.text(320, { lower: true }), // matched by the contact form, so kept lowercase
       phone: t.text(50),
       tags: t.tags(),
       notes: t.text(10000),
@@ -127,7 +127,7 @@ function checkValue(name, spec, value) {
     case "text":
       if (typeof value !== "string") return [null, `${name} must be text`];
       if (value.length > spec.max) return [null, `${name} is too long (max ${spec.max})`];
-      return [value.trim() || null, null];
+      return [(spec.lower ? value.trim().toLowerCase() : value.trim()) || null, null];
     case "url":
       if (typeof value !== "string" || !/^https?:\/\/\S+$/i.test(value.trim())) return [null, `${name} must start with http:// or https://`];
       if (value.length > spec.max) return [null, `${name} is too long`];

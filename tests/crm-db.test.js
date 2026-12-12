@@ -67,3 +67,23 @@ test("a lost sign-in is reported so the page can show the sign-in screen", async
   assert.ok(r.error);
   assert.deepStrictEqual(signedOut, [401]);
 });
+
+test(".not(field, \"is\", null) keeps only rows with a value", async () => {
+  const { db } = client(memoryStore());
+  await db.from("applications").insert({ company: "A", role: "PM", next_step: "Call", next_step_on: "2026-12-20" });
+  await db.from("applications").insert({ company: "B", role: "PM" });
+  const r = await db.from("applications").select("id,company,next_step_on").not("next_step_on", "is", null);
+  assert.deepStrictEqual(r.data.map((a) => a.company), ["A"]);
+});
+
+test("a platform error page is an error, not a sign-out; a sign-in redirect is a sign-out", async () => {
+  const signedOut = [];
+  const html = createClient({ fetch: async () => new Response("<html>Bad gateway</html>", { status: 502, headers: { "content-type": "text/html" } }), onSignedOut: (s) => signedOut.push(s) });
+  const r1 = await html.from("contacts").select("*");
+  assert.match(r1.error.message, /502/);
+  assert.deepStrictEqual(signedOut, []);
+  const redirect = createClient({ fetch: async () => ({ type: "opaqueredirect", status: 0, headers: new Headers() }), onSignedOut: (s) => signedOut.push(s) });
+  const r2 = await redirect.from("contacts").select("*");
+  assert.match(r2.error.message, /sign-in has ended/);
+  assert.deepStrictEqual(signedOut, [401]);
+});

@@ -42,17 +42,26 @@
     const onSignedOut = (opts && opts.onSignedOut) || function () {};
 
     async function call(method, path, body) {
-      const res = await fetchImpl(base + path, {
-        method,
-        credentials: "same-origin",
-        headers: Object.assign({ Accept: "application/json" }, body ? { "Content-Type": "application/json" } : {}),
-        body: body ? JSON.stringify(body) : undefined,
-      });
+      let res;
+      try {
+        res = await fetchImpl(base + path, {
+          method,
+          credentials: "same-origin",
+          redirect: "manual", // a sign-in redirect means the session ended
+          headers: Object.assign({ Accept: "application/json" }, body ? { "Content-Type": "application/json" } : {}),
+          body: body ? JSON.stringify(body) : undefined,
+        });
+      } catch (err) {
+        throw Object.assign(new Error("Couldn't reach the CRM. Check your connection and try again."), { status: 0 });
+      }
       if (res.status === 204) return null;
       const type = (res.headers && res.headers.get && res.headers.get("content-type")) || "";
-      if (res.status === 401 || res.status === 403 || res.redirected || !type.includes("application/json")) {
-        onSignedOut(res.status);
+      if (res.type === "opaqueredirect" || res.status === 401 || res.status === 403 || (res.status >= 300 && res.status < 400)) {
+        onSignedOut(res.status || 401);
         throw Object.assign(new Error("Your sign-in has ended. Please sign in again."), { status: res.status || 401 });
+      }
+      if (!type.includes("application/json")) {
+        throw Object.assign(new Error("The CRM didn't answer properly (" + res.status + "). Try again in a moment."), { status: res.status });
       }
       const data = await res.json();
       if (!res.ok) {
@@ -68,6 +77,7 @@
         this.op = "select";
         this.cols = "*";
         this.filters = [];
+        this.notNull = [];
         this.orders = [];
         this.max = null;
         this.mode = null; // "one" | "maybe"
@@ -78,6 +88,11 @@
       update(patch) { this.op = "update"; this.body = patch; return this; }
       delete() { this.op = "delete"; return this; }
       eq(field, value) { this.filters.push([field, value]); return this; }
+      not(field, op, value) {
+        if (op !== "is" || value !== null) throw new Error("Only .not(field, \"is\", null) is supported");
+        this.notNull.push(field);
+        return this;
+      }
       order(field, o) { this.orders.push([field, !(o && o.ascending === false), o ? o.nullsFirst : undefined]); return this; }
       limit(n) { this.max = n; return this; }
       single() { this.mode = "one"; return this; }
@@ -108,6 +123,7 @@
           rows = await call("GET", t + (q ? "?" + q : ""));
         }
         for (const [k, v] of this.filters) rows = rows.filter((r) => r[k] === v);
+        for (const k of this.notNull) rows = rows.filter((r) => r[k] !== null && r[k] !== undefined);
         for (const m of this.cols.matchAll(/(\w+)\(([^)]*)\)/g)) {
           const other = m[1], key = JOIN_KEYS[other];
           if (!key) continue;

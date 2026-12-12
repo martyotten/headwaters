@@ -1,3 +1,5 @@
+> Note (December 2026): the CRM has since moved from Supabase to Azure Cosmos DB behind `/api/crm` (see `docs/azure.md`). The data model and screens below are unchanged; where this says Supabase tables or `setup.sql`, read Cosmos DB containers and `infra/database.bicep`.
+
 # Design
 
 ## Context

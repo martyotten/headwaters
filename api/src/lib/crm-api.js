@@ -93,7 +93,11 @@ async function remove(store, ownerId, collection, id) {
   for (const r of rules.filter((x) => x.rule !== "restrict")) {
     for (const child of await store.list(r.collection, ownerId, { [r.field]: id })) {
       if (r.rule === "cascade") await remove(store, ownerId, r.collection, child.id);
-      else await store.put(r.collection, { ...child, [r.field]: null });
+      else {
+        const cleared = { ...child, [r.field]: null };
+        if (SCHEMAS[r.collection].touch) cleared.updated_at = new Date().toISOString();
+        await store.put(r.collection, cleared);
+      }
     }
   }
   await store.remove(collection, ownerId, id);

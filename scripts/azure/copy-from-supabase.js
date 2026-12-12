@@ -22,14 +22,28 @@ function need(name) {
   return v;
 }
 
+const PAGE = 500; // Supabase returns at most 1,000 rows per request, so read in pages
+
 async function readTable(url, key, table) {
-  const headers = { apikey: key, Accept: "application/json" };
+  const headers = { apikey: key, Accept: "application/json", Prefer: "count=exact" };
   if (key.startsWith("eyJ")) headers.Authorization = "Bearer " + key; // legacy service_role JWT
-  const res = await fetch(`${url.replace(/\/+$/, "")}/rest/v1/${table}?select=*&limit=100000`, { headers });
-  if (res.status === 404) return null; // table never created (e.g. job tracker not set up)
-  const text = await res.text();
-  if (!res.ok) throw new Error(`Reading ${table} failed: ${res.status} ${text.slice(0, 200)}`);
-  return JSON.parse(text);
+  const all = [];
+  let total = null;
+  for (let offset = 0; ; offset += PAGE) {
+    const res = await fetch(`${url.replace(/\/+$/, "")}/rest/v1/${table}?select=*&order=id&limit=${PAGE}&offset=${offset}`, { headers });
+    if (res.status === 404) return null; // table never created (e.g. job tracker not set up)
+    const text = await res.text();
+    if (!res.ok) throw new Error(`Reading ${table} failed: ${res.status} ${text.slice(0, 200)}`);
+    const page = JSON.parse(text);
+    const range = res.headers.get("content-range"); // e.g. "0-499/1234"
+    if (range && range.includes("/")) total = Number(range.split("/")[1]);
+    all.push(...page);
+    if (page.length < PAGE) break;
+  }
+  if (total !== null && !isNaN(total) && all.length !== total) {
+    throw new Error(`Read ${all.length} of ${total} ${table}; nothing copied. Try again.`);
+  }
+  return all;
 }
 
 async function main() {
@@ -57,6 +71,7 @@ async function main() {
     for (const r of list) {
       const doc = { ...r, id: String(r.id), owner_id: owner };
       if (t === "contacts" && !Array.isArray(doc.tags)) doc.tags = [];
+      if (t === "contacts" && typeof doc.email === "string") doc.email = doc.email.trim().toLowerCase() || null;
       await container.items.upsert(doc);
     }
     const { resources } = await container.items

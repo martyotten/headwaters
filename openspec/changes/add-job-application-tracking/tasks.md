@@ -32,5 +32,5 @@
 
 ## Workflow follow-up
 
-- Owner runs the updated `supabase/setup.sql` once in Supabase before using the Jobs tab.
+- ~~Owner runs the updated `supabase/setup.sql` once in Supabase before using the Jobs tab.~~ Superseded (December 2026): the CRM moved to Azure Cosmos DB. The job search collections are created by `scripts/azure/03-deploy.sh --apply database`, and `supabase/` was removed. See `docs/azure.md`.
 - Open a PR for review; leave merging to the owner. After it merges, run `/openspec-archive-change`.
