@@ -242,7 +242,7 @@ class TestLinksAndAssets(unittest.TestCase):
 
 
 BOOKING_HOST = "bookings.cloud.microsoft"
-EMPLOYERS = ["Target", "Gander Mountain", "Bellacor", "UnitedHealth", "UMR",
+EMPLOYERS = ["Target", "Gander Mountain", "Bellacor", "UnitedHealth", "UnitedHealthcare", "UMR",
              "Optum", "Illumina"]
 
 
@@ -291,10 +291,17 @@ class TestPositioning(unittest.TestCase):
         self.assertIn("<caption", table.group(0))
         self.assertGreaterEqual(table.group(0).count("<th"), 9)
 
-    def test_no_prices_on_homepage(self):
+    def test_no_prices_in_services(self):
+        with open(os.path.join(ROOT, "index.html"), encoding="utf-8") as f:
+            html = f.read()
+        services = re.search(r'<section id="services".*?</section>', html, flags=re.S).group(0)
+        self.assertNotIn("$", re.sub(r"<[^>]+>", " ", services))
+
+    def test_no_fee_amounts_on_homepage(self):
         text = page_text("index.html")
-        prices = re.findall(r"\$[\d,.]+(?:\s?[KkMB])?(?:\s?(?:/|per|a)\s?(?:month|hour|day))", text)
-        self.assertEqual(prices, [])
+        fees = re.findall(r"\$[\d,.]+\s?[KkMB]?\s?(?:/\s?|per |a |an )?(?:month|monthly|mo|hour|hr|day|daily)\b", text)
+        self.assertEqual(fees, [])
+        self.assertIsNone(re.search(r"(?:from|starting at)\s+\$\d", text, flags=re.I))
 
 
 class TestBooking(unittest.TestCase):
@@ -308,6 +315,10 @@ class TestBooking(unittest.TestCase):
 
     def test_homepage_has_several_booking_links(self):
         self.assertGreaterEqual(len(booking_links(parse("index.html"))), 4)
+
+    def test_booking_links_share_one_url(self):
+        hrefs = {a["href"] for name in PAGES for a in booking_links(parse(name))}
+        self.assertEqual(len(hrefs), 1, hrefs)
 
     def test_booking_links_open_safely(self):
         for name in PAGES:

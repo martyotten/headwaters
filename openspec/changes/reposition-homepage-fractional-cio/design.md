@@ -17,7 +17,7 @@ The homepage is one hand-written `index.html` with its page-specific CSS in an i
 
 ## Decisions
 
-1. **Link to Bookings instead of embedding it.** A plain link opening in a new tab adds no third-party script, iframe, cookies or CSP changes, and keeps the privacy story simple. An embedded iframe was considered and rejected for weight and privacy. The URL is kept in one place per page (no script needed) and covered by a test.
+1. **Link to Bookings instead of embedding it.** A plain link opening in a new tab adds no third-party script, iframe, cookies or CSP changes, and keeps the privacy story simple. An embedded iframe was considered and rejected for weight and privacy. The same URL is repeated in each booking link (no script needed); a test checks that every booking link on both pages uses one identical URL, so a partial edit fails.
 2. **Header "Book a call" button lives in `site.css`.** It replaces the underlined `.nav-cta` "Get in touch" link on both public pages so the privacy page gets it too. On phones it stays visible next to the menu toggle rather than hidden inside the menu.
 3. **Section order** follows the draft: hero (with map pins retitled), proof bar, who it's for, services, comparison (on the dark band that Project to product used), results, Meet Marty, how it works, lasting IT teams (shortened Project to product), industries, FAQ, contact (booking first, form second).
 4. **Comparison as a real `<table>`** with caption and row/column headers. On narrow screens it becomes horizontally scrollable inside a focusable, labelled region rather than restacking into cards, which keeps one accessible structure.
