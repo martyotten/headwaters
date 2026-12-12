@@ -241,5 +241,133 @@ class TestLinksAndAssets(unittest.TestCase):
                 self.assertEqual(insecure, [])
 
 
+BOOKING_HOST = "bookings.cloud.microsoft"
+EMPLOYERS = ["Target", "Gander Mountain", "Bellacor", "UnitedHealth", "UnitedHealthcare", "UMR",
+             "Optum", "Illumina"]
+
+
+def page_text(name):
+    """Visible text and attribute values of a page, without tags."""
+    with open(os.path.join(ROOT, name), encoding="utf-8") as f:
+        html = f.read()
+    html = re.sub(r"<(script|style)\b.*?</\1>", " ", html, flags=re.S)
+    attrs = " ".join(re.findall(r'(?:alt|content|title|aria-label)="([^"]*)"', html))
+    return re.sub(r"<[^>]+>", " ", html) + " " + attrs
+
+
+def booking_links(page):
+    return [a for a in page.find("a") if urlparse(a.get("href", "")).hostname == BOOKING_HOST]
+
+
+class TestPositioning(unittest.TestCase):
+    """Content rules for the fractional CIO homepage (openspec public-homepage)."""
+
+    def test_no_employer_names_on_public_pages(self):
+        for name in PAGES:
+            text = page_text(name)
+            for employer in EMPLOYERS:
+                with self.subTest(page=name, employer=employer):
+                    self.assertIsNone(re.search(rf"\b{re.escape(employer)}\b", text))
+
+    def test_title_names_fractional_technology_leadership(self):
+        self.assertIn("Fractional Technology Leadership", parse("index.html").title)
+
+    def test_one_typeface_and_no_italics(self):
+        for name in PAGES + ["site.css"]:
+            with open(os.path.join(ROOT, name), encoding="utf-8") as f:
+                src = f.read()
+            with self.subTest(file=name):
+                self.assertNotIn("Fraunces", src)
+                self.assertNotIn("italic", src)
+                self.assertNotIn("<em>", src)
+
+    def test_required_sections_exist(self):
+        ids = parse("index.html").ids
+        for section in ("services", "how", "results", "about", "faq", "contact"):
+            with self.subTest(section=section):
+                self.assertIn(section, ids)
+
+    def test_faq_uses_native_disclosure(self):
+        p = parse("index.html")
+        self.assertGreaterEqual(len(p.find("details")), 7)
+        self.assertEqual(len(p.find("details")), len(p.find("summary")))
+
+    def test_comparison_table_has_caption_and_headers(self):
+        with open(os.path.join(ROOT, "index.html"), encoding="utf-8") as f:
+            html = f.read()
+        table = re.search(r"<table\b.*?</table>", html, flags=re.S)
+        self.assertIsNotNone(table, "missing comparison table")
+        self.assertIn("<caption", table.group(0))
+        self.assertGreaterEqual(table.group(0).count("<th"), 9)
+
+    def test_no_prices_in_services(self):
+        with open(os.path.join(ROOT, "index.html"), encoding="utf-8") as f:
+            html = f.read()
+        services = re.search(r'<section id="services".*?</section>', html, flags=re.S).group(0)
+        self.assertNotIn("$", re.sub(r"<[^>]+>", " ", services))
+
+    def test_no_fee_amounts_on_homepage(self):
+        text = page_text("index.html")
+        fees = re.findall(r"\$[\d,.]+\s?[KkMB]?\s?(?:/\s?|per |a |an )?(?:month|monthly|mo|hour|hr|day|daily)\b", text)
+        self.assertEqual(fees, [])
+        self.assertIsNone(re.search(r"(?:from|starting at)\s+\$\d", text, flags=re.I))
+
+
+class TestBooking(unittest.TestCase):
+    def test_header_has_booking_link_on_every_page(self):
+        for name in PAGES:
+            with open(os.path.join(ROOT, name), encoding="utf-8") as f:
+                header = re.search(r"<header\b.*?</header>", f.read(), flags=re.S).group(0)
+            with self.subTest(page=name):
+                self.assertIn(BOOKING_HOST, header)
+                self.assertIn("Book a call", header)
+
+    def test_homepage_has_several_booking_links(self):
+        self.assertGreaterEqual(len(booking_links(parse("index.html"))), 4)
+
+    def test_booking_links_share_one_url(self):
+        hrefs = {a["href"] for name in PAGES for a in booking_links(parse(name))}
+        self.assertEqual(len(hrefs), 1, hrefs)
+
+    def test_booking_links_open_safely(self):
+        for name in PAGES:
+            for a in booking_links(parse(name)):
+                with self.subTest(page=name, href=a.get("href")):
+                    self.assertTrue(a["href"].startswith("https://"))
+                    self.assertEqual(a.get("target"), "_blank")
+                    self.assertIn("noopener", a.get("rel", ""))
+
+
+class TestHeadshot(unittest.TestCase):
+    def setUp(self):
+        imgs = [a for a in parse("index.html").find("img") if "marty-otten" in a.get("src", "")]
+        self.assertEqual(len(imgs), 1, "expected one headshot")
+        self.img = imgs[0]
+
+    def test_headshot_markup(self):
+        self.assertIn("Marty Otten", self.img.get("alt", ""))
+        self.assertTrue(self.img.get("width") and self.img.get("height"))
+        self.assertEqual(self.img.get("loading"), "lazy")
+        self.assertIn("srcset", self.img)
+
+    def test_headshot_files_have_no_metadata(self):
+        for name in ("marty-otten.jpg", "marty-otten-640.jpg"):
+            with open(os.path.join(ROOT, name), "rb") as f:
+                data = f.read()
+            with self.subTest(file=name):
+                self.assertEqual(data[:2], b"\xff\xd8", "not a JPEG")
+                self.assertNotIn(b"Exif\x00\x00", data)
+                self.assertNotIn(b"http://ns.adobe.com/xap", data)
+                self.assertLess(len(data), 150_000)
+
+
+class TestPrivacyNotice(unittest.TestCase):
+    def test_lists_current_services(self):
+        text = page_text("privacy.html")
+        self.assertIn("Microsoft Bookings", text)
+        self.assertIn("Cosmos DB", text)
+        self.assertNotIn("Supabase", text)
+
+
 if __name__ == "__main__":
     unittest.main()

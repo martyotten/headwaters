@@ -2,7 +2,7 @@ schema: spec-driven
 
 context: |
   Static marketing site for Headwaters: plain HTML, CSS and JS at the repo root, no build step.
-  Hosted on Netlify; pushes to main trigger paid production builds, so changes land through PRs only.
+  Hosted on Azure Static Web Apps (Free plan); every push to main deploys, so changes land through PRs only.
   Keep the Riverstone visual direction (colors and type in site.css) unless the change says otherwise.
   Every change must keep the tests in tests/ passing and add tests for new behavior.
 
