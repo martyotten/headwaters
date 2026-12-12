@@ -63,11 +63,11 @@ class TestInfra(unittest.TestCase):
         loc = re.search(r'LOCATION="([^"]+)"', cfg).group(1)
         self.assertIn(f"param location = '{loc}'", params)
 
-    def test_budget_alerts_at_first_cent(self):
+    def test_budget_alerts_past_one_dollar(self):
         src = read("infra", "budget.bicep")
         self.assertIn("targetScope = 'subscription'", src)
-        self.assertRegex(src, r"param amount int = 1\b")
-        self.assertRegex(src, r"threshold: 1\s+thresholdType: 'Actual'")
+        self.assertRegex(src, r"param amount int = 2\b")
+        self.assertRegex(src, r"threshold: 50\s+thresholdType: 'Actual'")
 
     def test_no_secrets_in_infra_or_scripts(self):
         pattern = re.compile(r"(AccountKey=|sb_secret_[A-Za-z0-9]{8,}|apiKey\s*[:=]\s*['\"][A-Za-z0-9]|-----BEGIN)")
@@ -106,6 +106,22 @@ class TestInfra(unittest.TestCase):
         src = read("scripts", "azure", "04-connect-github.sh")
         self.assertRegex(src, r"apiKey -o tsv \\\n\s*\| gh secret set")
         self.assertNotRegex(src, r"echo .*apiKey")
+
+
+class TestCustomDomain(unittest.TestCase):
+    """DNS stays at Netlify, so the email records are never touched by Azure."""
+
+    def setUp(self):
+        self.src = read("scripts", "azure", "08-custom-domain.sh")
+
+    def test_uses_txt_validation_and_prints_records(self):
+        self.assertIn("--validation-method dns-txt-token", self.src)
+        self.assertIn('echo "  ALIAS  (bare domain)  $target"', self.src)
+        self.assertIn('echo "  CNAME  www            $target"', self.src)
+
+    def test_no_azure_dns_zone(self):
+        self.assertFalse(os.path.exists(os.path.join(ROOT, "infra", "dns.bicep")))
+        self.assertNotIn("az network dns", self.src)
 
 
 class TestWorkflow(unittest.TestCase):

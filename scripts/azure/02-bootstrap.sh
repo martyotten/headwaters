@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Step 2: create the resource group and the $1 budget alert.
+# Step 2: create the resource group and the $2 budget alert.
 # Safe to re-run: both commands leave existing resources as they are.
 #
 # Optional: BUDGET_EMAIL=you@example.com scripts/azure/02-bootstrap.sh
@@ -13,7 +13,7 @@ az group create --name "$RESOURCE_GROUP" --location "$LOCATION" \
   --query '{name:name, location:location, state:properties.provisioningState}' -o table
 
 email="${BUDGET_EMAIL:-$(az account show --query user.name -o tsv)}"
-step "Monthly \$1 budget on the subscription, alerts to $email"
+step "Monthly \$2 budget on the subscription, alerts to $email"
 az deployment sub create \
   --name headwaters-budget \
   --location "$LOCATION" \
