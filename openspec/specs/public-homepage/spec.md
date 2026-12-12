@@ -36,7 +36,7 @@ The homepage SHALL keep the existing contact form, posting to `/api/contact` wit
 - **THEN** they pass without modification
 
 ### Requirement: Proof bar uses real figures
-Below the hero, the homepage SHALL show four figures taken from Marty's resume: 25 years leading technology, a $3B+ business whose technology Marty led, serving 6M+ members, 400+ engineers and product people led, and $36M in new annual revenue from customer data and e-commerce work.
+Below the hero, the homepage SHALL show four figures taken from Marty's resume: (1) 25 years leading technology; (2) a $3B+ business whose technology Marty led, which serves 6M+ members; (3) 400+ engineers and product people led; (4) $36M in new annual revenue from customer data and e-commerce work.
 
 #### Scenario: Old facts row is gone
 - **WHEN** a visitor views the area below the hero
