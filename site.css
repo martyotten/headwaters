@@ -100,4 +100,9 @@ section{padding:120px 0}
   .foot-main{grid-template-columns:1fr;padding-top:64px;padding-bottom:48px}
   .foot-bottom .wrap{flex-direction:column}
 }
+@media (max-width:380px){
+  .logo{font-size:15px;gap:8px}
+  .logo svg{width:24px;height:24px}
+  .btn.book{padding:8px 12px;font-size:14px}
+}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}

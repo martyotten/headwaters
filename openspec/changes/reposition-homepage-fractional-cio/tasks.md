@@ -28,10 +28,10 @@
 
 ## 5. Quality checks
 
-- [ ] 5.1 Run the accessibility-engineering checks (axe-core via Playwright, keyboard pass, contrast) on desktop and phone, and fix findings
-- [ ] 5.2 Run the performance-optimization checks on the headshot and page weight; verify the large headshot is under 150 KB
-- [ ] 5.3 Correct `openspec/config.yaml` context from Netlify to Azure Static Web Apps; verify `openspec validate --strict` passes
-- [ ] 5.4 Run the full suites (`python -m unittest discover -s tests -v` and `node --test tests/*.test.js` after `npm ci --prefix api`) and confirm all pass
+- [x] 5.1 Run the accessibility-engineering checks (axe-core via Playwright, keyboard pass, contrast) on desktop and phone, and fix findings
+- [x] 5.2 Run the performance-optimization checks on the headshot and page weight; verify the large headshot is under 150 KB
+- [x] 5.3 Correct `openspec/config.yaml` context from Netlify to Azure Static Web Apps; verify `openspec validate --strict` passes
+- [x] 5.4 Run the full suites (`python -m unittest discover -s tests -v` and `node --test tests/*.test.js` after `npm ci --prefix api`) and confirm all pass
 
 ## Workflow follow-up
 
