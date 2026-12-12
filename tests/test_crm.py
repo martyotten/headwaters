@@ -1,10 +1,10 @@
-"""Checks for the private CRM page (crm/) and its database setup. Standard library only.
+"""Checks for the private CRM: the page (crm/), who may reach it, and its
+database. Standard library only.
 
 The repo is public, so these guard the things that keep contact data private:
-no secret keys in the page, row-level security on every table, and the page
-kept out of search engines.
+no secret keys anywhere, the owner role on every CRM route, every record
+filed under its owner, and the page kept out of search engines.
 """
-import base64
 import json
 import os
 import re
@@ -20,26 +20,15 @@ def read(*parts):
         return f.read()
 
 
-def config_values():
-    src = read("crm", "config.js")
-    url = re.search(r'supabaseUrl:\s*"([^"]*)"', src)
-    key = re.search(r'supabaseKey:\s*"([^"]*)"', src)
-    assert url and key, "config.js must define supabaseUrl and supabaseKey as strings"
-    return url.group(1), key.group(1)
+def swa_config():
+    return json.loads(read("staticwebapp.config.json"))
 
 
-def headers_for(path):
-    """Parse Netlify's _headers file into {path: {header: value}}."""
-    rules, current = {}, None
-    for line in read("_headers").splitlines():
-        if not line.strip() or line.lstrip().startswith("#"):
-            continue
-        if not line[0].isspace():
-            current = rules.setdefault(line.strip(), {})
-        elif current is not None and ":" in line:
-            k, v = line.strip().split(":", 1)
-            current[k.strip().lower()] = v.strip()
-    return rules.get(path, {})
+def route(path):
+    for r in swa_config().get("routes", []):
+        if r.get("route") == path:
+            return r
+    return {}
 
 
 class TestCrmPage(unittest.TestCase):
@@ -69,8 +58,13 @@ class TestCrmPage(unittest.TestCase):
                 self.assertTrue(ref.startswith("/"), "use local, root-relative assets so the CSP allows them")
                 self.assertTrue(os.path.isfile(os.path.join(ROOT, ref.lstrip("/"))), f"{ref} not found")
 
+    def test_no_third_party_database_library(self):
+        html = read("crm", "index.html")
+        self.assertNotIn("supabase", html.lower())
+        self.assertIn('src="/crm/db.js"', html)
+
     def test_no_inline_scripts_or_styles(self):
-        # The CSP in _headers allows only same-origin scripts and styles.
+        # The CSP allows only same-origin scripts and styles.
         html = read("crm", "index.html")
         self.assertIsNone(re.search(r"<script(?![^>]*\bsrc=)[^>]*>", html), "inline <script> would be blocked")
         self.assertNotIn("<style", html)
@@ -78,97 +72,108 @@ class TestCrmPage(unittest.TestCase):
         self.assertIsNone(re.search(r'\son[a-z]+="', html), "inline event handlers would be blocked")
 
     def test_app_never_injects_html(self):
+        for name in ("app.js", "db.js", "jobs.js"):
+            js = read("crm", name)
+            for pattern in ("innerHTML", "outerHTML", "insertAdjacentHTML", "document.write", "eval("):
+                with self.subTest(file=name, pattern=pattern):
+                    self.assertNotIn(pattern, js)
+
+    def test_signs_in_with_microsoft(self):
         js = read("crm", "app.js")
-        for pattern in ("innerHTML", "outerHTML", "insertAdjacentHTML", "document.write", "eval("):
-            with self.subTest(pattern=pattern):
-                self.assertNotIn(pattern, js)
-
-    def test_sign_in_cannot_create_accounts(self):
-        self.assertIn("shouldCreateUser: false", read("crm", "app.js"))
+        self.assertIn("/.auth/login/aad", js)
+        self.assertIn("/.auth/me", js)
+        self.assertIn('userRoles.includes("owner")', js)
 
 
-class TestCrmConfig(unittest.TestCase):
-    def test_only_a_public_key_is_committed(self):
-        url, key = config_values()
-        if url:
-            self.assertRegex(url, r"^https://[a-z0-9]+\.supabase\.co$")
-        if not key:
-            return
-        self.assertFalse(key.startswith("sb_secret_"), "never commit the secret key")
-        if key.startswith("sb_publishable_"):
-            return
-        parts = key.split(".")
-        self.assertEqual(len(parts), 3, "key should be a publishable key or the legacy anon JWT")
-        payload = json.loads(base64.urlsafe_b64decode(parts[1] + "=" * (-len(parts[1]) % 4)))
-        self.assertEqual(payload.get("role"), "anon", "only the anon key may be committed")
+class TestAccess(unittest.TestCase):
+    def test_crm_routes_need_the_owner_role(self):
+        for path in ("/crm", "/crm/*", "/api/crm/*"):
+            with self.subTest(path=path):
+                self.assertEqual(route(path).get("allowedRoles"), ["owner"])
 
-    def test_no_secrets_anywhere_in_crm(self):
-        dirs = [CRM, os.path.join(ROOT, "netlify"), os.path.join(ROOT, "api", "src")]
-        for dirpath, _, files in (w for d in dirs for w in os.walk(d)):
-            for name in files:
-                if "vendor" in dirpath:
-                    continue
-                with self.subTest(file=name):
-                    text = read(os.path.relpath(os.path.join(dirpath, name), ROOT))
-                    self.assertIsNone(re.search(r"sb_secret_[A-Za-z0-9_-]{8,}", text), "secret key found")
-                    for jwt in re.findall(r"eyJ[A-Za-z0-9_-]+\.(eyJ[A-Za-z0-9_-]+)\.[A-Za-z0-9_-]+", text):
-                        payload = json.loads(base64.urlsafe_b64decode(jwt + "=" * (-len(jwt) % 4)))
-                        self.assertNotEqual(payload.get("role"), "service_role", "service_role key found")
+    def test_owner_rule_comes_before_the_general_api_rule(self):
+        paths = [r["route"] for r in swa_config()["routes"]]
+        self.assertLess(paths.index("/api/crm/*"), paths.index("/api/*"))
 
+    def test_only_microsoft_sign_in(self):
+        self.assertEqual(route("/.auth/login/github").get("statusCode"), 404)
 
-class TestFormFunction(unittest.TestCase):
-    def test_secret_key_comes_from_environment(self):
-        src = read("api", "src", "lib", "crm-supabase.js")
-        for var in ("SUPABASE_URL", "SUPABASE_SECRET_KEY", "CRM_OWNER_ID"):
-            self.assertIn(var, src)
-        self.assertIn("process.env", read("api", "src", "lib", "contact.js"))
+    def test_signed_out_visitors_go_to_microsoft_sign_in(self):
+        override = swa_config()["responseOverrides"]["401"]
+        self.assertTrue(override["redirect"].startswith("/.auth/login/aad"))
 
-
-class TestHeaders(unittest.TestCase):
-    def test_crm_paths_have_private_headers(self):
+    def test_crm_pages_have_private_headers(self):
         for path in ("/crm", "/crm/*"):
-            h = headers_for(path)
+            h = {k.lower(): v for k, v in route(path).get("headers", {}).items()}
             with self.subTest(path=path):
                 self.assertIn("noindex", h.get("x-robots-tag", ""))
                 self.assertEqual(h.get("cache-control"), "no-store")
                 csp = h.get("content-security-policy", "")
                 self.assertIn("script-src 'self'", csp)
+                self.assertIn("connect-src 'self';", csp)  # the page talks only to its own API
                 self.assertIn("frame-ancestors 'none'", csp)
                 self.assertNotIn("unsafe-inline", csp)
                 self.assertNotIn("unsafe-eval", csp)
 
+    def test_api_checks_the_role_itself_too(self):
+        src = read("api", "src", "lib", "crm-api.js")
+        self.assertIn("requireOwner(request)", src)
+        self.assertIn('OWNER_ROLE = "owner"', read("api", "src", "lib", "auth.js"))
 
-class TestDatabaseSetup(unittest.TestCase):
+
+class TestNoSecrets(unittest.TestCase):
+    def test_no_keys_in_page_api_or_scripts(self):
+        patterns = [r"sb_secret_[A-Za-z0-9_-]{8,}", r"AccountKey=[A-Za-z0-9+/=]{20,}",
+                    r"COSMOS_KEY\s*[=:]\s*['\"][A-Za-z0-9+/=]{20,}"]
+        for top in ("crm", os.path.join("api", "src"), "scripts", "infra"):
+            for dirpath, _, files in os.walk(os.path.join(ROOT, top)):
+                for name in files:
+                    text = read(os.path.relpath(os.path.join(dirpath, name), ROOT))
+                    for p in patterns:
+                        with self.subTest(file=name, pattern=p):
+                            self.assertIsNone(re.search(p, text))
+
+    def test_database_settings_come_from_the_environment(self):
+        for name in ("crm-api.js", "contact.js"):
+            src = read("api", "src", "lib", name)
+            with self.subTest(file=name):
+                self.assertIn("process.env", src)
+
+
+class TestDatabase(unittest.TestCase):
     def setUp(self):
-        self.sql = read("supabase", "setup.sql")
-        self.tables = re.findall(r"create table if not exists public\.(\w+)", self.sql)
+        self.bicep = read("infra", "database.bicep")
+        self.schema = read("api", "src", "lib", "crm-schema.js")
 
-    def test_expected_tables(self):
-        self.assertEqual(sorted(self.tables), ["actions", "contacts", "followups"])
+    def test_containers_match_the_schema(self):
+        block = re.search(r"param crmContainers array = \[(.*?)\]", self.bicep, re.S).group(1)
+        containers = sorted(re.findall(r"'(\w+)'", block))
+        schemas = sorted(re.findall(r"^  (\w+): \{\n    fields:", self.schema, re.M))
+        self.assertEqual(containers, schemas)
+        self.assertEqual(containers, ["actions", "application_events", "applications",
+                                      "contacts", "followups", "resumes"])
 
-    def test_every_table_is_locked_to_its_owner(self):
-        for t in self.tables:
-            with self.subTest(table=t):
-                self.assertRegex(self.sql, rf"alter table public\.{t}\s+enable row level security")
-                self.assertRegex(self.sql, rf"alter table public\.{t}\s+force row level security")
-                policy = re.search(rf'create policy "[^"]+" on public\.{t}\b(.*?);', self.sql, re.S)
-                self.assertTrue(policy, f"no policy on {t}")
-                body = policy.group(1)
-                self.assertIn("to authenticated", body)
-                self.assertIn("using (owner_id = (select auth.uid()))", body)
-                self.assertIn("with check", body)
-                table_def = re.search(rf"create table if not exists public\.{t} \((.*?)\n\);", self.sql, re.S).group(1)
-                self.assertRegex(table_def, r"owner_id\s+uuid not null default auth\.uid\(\)")
+    def test_every_record_is_partitioned_by_owner(self):
+        self.assertIn("'/owner_id'", self.bicep)
 
-    def test_form_function_can_write(self):
-        # The form function uses the secret key (service_role); newer Supabase
-        # projects don't grant new tables to it by default.
-        self.assertRegex(self.sql, r"grant select, insert, update\s+on public\.contacts, public\.followups, public\.actions to service_role;")
+    def test_free_tier_and_hard_throughput_cap(self):
+        self.assertIn("enableFreeTier: true", self.bicep)
+        self.assertRegex(self.bicep, r"totalThroughputLimit: 1000\b")
+        self.assertRegex(self.bicep, r"throughput: 1000\b")
 
-    def test_anonymous_visitors_get_nothing(self):
-        self.assertIn("revoke all on public.contacts, public.followups, public.actions from anon", self.sql)
-        self.assertNotRegex(self.sql, r"grant [^;]* to anon")
-        self.assertNotRegex(self.sql, r"using \(\s*true\s*\)")
+    def test_used_resume_versions_cannot_be_deleted(self):
+        self.assertRegex(self.schema, r'collection: "applications", field: "resume_id", rule: "restrict"')
+
+
+class TestNoPersonalDataCommitted(unittest.TestCase):
+    def test_no_resume_files_in_repo(self):
+        skip = {".git", "node_modules", ".agents", ".claude"}
+        for dirpath, dirs, files in os.walk(ROOT):
+            dirs[:] = [d for d in dirs if d not in skip]
+            for name in files:
+                with self.subTest(file=name):
+                    self.assertNotRegex(name.lower(), r"\.(pdf|docx?|rtf|odt|pages)$",
+                                        "resume-like files must not be committed; the site is public")
 
 
 if __name__ == "__main__":

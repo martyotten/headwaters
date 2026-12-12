@@ -1,13 +1,18 @@
 # Headwaters site: notes for Claude Code
 
 A small static marketing site (plain HTML, CSS and JS at the repo root) hosted on
-Netlify, with a contact-form function in `netlify/functions/` and a private CRM in
-`crm/`. Tests: `python -m unittest discover -s tests -v` and `node --test tests/*.test.js`.
+Azure Static Web Apps (Free plan), with functions in `api/` (the contact form and
+the CRM API), a private CRM in `crm/`, and its data in Azure Cosmos DB (free tier).
+Infrastructure is code in `infra/` (Bicep) and `scripts/azure/`; see `docs/azure.md`.
+Tests: `python -m unittest discover -s tests -v` and `node --test tests/*.test.js`
+(run `npm ci --prefix api` first).
 
 ## Deploys
 
-Every push to `main` can trigger a Netlify production build, and builds cost
-credits. Work on a branch, open a pull request, and leave merging to the owner.
+Every push to `main` deploys to Azure through GitHub Actions; pull requests get a
+preview site. Work on a branch, open a pull request, and leave merging to the owner.
+Create or change Azure resources only through `infra/` and `scripts/azure/`, and
+show the what-if preview to the owner before applying.
 
 ## Required rules
 

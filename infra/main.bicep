@@ -4,8 +4,9 @@
 // differs, so it is safe to re-run. Deploy it with scripts/azure/03-deploy.sh,
 // which shows a preview (what-if) before changing anything.
 //
-// Phase 1 (this file today): the Static Web App that hosts the site.
-// Phase 3 adds the Cosmos DB account for the CRM.
+// The Static Web App hosts the site and runs the functions in api/.
+// The CRM's database is in database.bicep, deployed separately so changes to
+// one never touch the other.
 
 targetScope = 'resourceGroup'
 
@@ -51,3 +52,4 @@ resource site 'Microsoft.Web/staticSites@2023-12-01' = {
 output defaultHostname string = site.properties.defaultHostname
 
 output siteName string = site.name
+

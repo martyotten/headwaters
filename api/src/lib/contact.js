@@ -5,7 +5,8 @@
 // Functions library so the tests can call it directly.
 "use strict";
 
-const { saveToCrm, REQUIRED_SETTINGS } = require("./crm-supabase.js");
+const { saveLead, REQUIRED_SETTINGS } = require("./crm-leads.js");
+const { cosmosStore } = require("./crm-store.js");
 
 const MAX_BODY_BYTES = 20000;
 const LIMITS = { name: 200, email: 320, phone: 50, organization: 200, message: 5000 };
@@ -46,7 +47,6 @@ function validate(f) {
 
 async function handleContact(request, context, deps = {}) {
   const env = deps.env || process.env;
-  const fetchImpl = deps.fetch || fetch;
   const log = context || console;
   const wantsJson = (request.headers.get("accept") || "").includes("application/json");
 
@@ -72,14 +72,15 @@ async function handleContact(request, context, deps = {}) {
     return reply(wantsJson, 400, "Please check the form: " + problems.join(", ") + ".");
   }
 
-  const missing = REQUIRED_SETTINGS.filter((k) => !env[k]);
+  const missing = deps.store ? (env.CRM_OWNER_EMAIL ? [] : ["CRM_OWNER_EMAIL"]) : REQUIRED_SETTINGS.filter((k) => !env[k]);
   if (missing.length) {
     log.error("Contact form: CRM settings missing:", missing.join(", "));
     return reply(wantsJson, 503, "The form isn't connected yet. " + FALLBACK);
   }
 
   try {
-    const result = await saveToCrm({ data: fields, created_at: new Date().toISOString() }, env, fetchImpl);
+    const store = deps.store || cosmosStore(env);
+    const result = await saveLead(fields, store, env.CRM_OWNER_EMAIL, deps.now ? deps.now() : new Date());
     log.log("Contact form saved to CRM", JSON.stringify(result));
     return reply(wantsJson, 200, "Thanks, your message is on its way. We'll reply within two business days.");
   } catch (err) {
