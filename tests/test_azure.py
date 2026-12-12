@@ -108,6 +108,35 @@ class TestInfra(unittest.TestCase):
         self.assertNotRegex(src, r"echo .*apiKey")
 
 
+class TestDns(unittest.TestCase):
+    """Moving DNS must not break Microsoft 365 email: these records are copied
+    exactly from the old zone."""
+
+    def setUp(self):
+        self.src = read("infra", "dns.bicep")
+
+    def test_email_records_are_kept(self):
+        for needed in (
+            "exchange: 'headwatersadvisorymn-com.mail.protection.outlook.com'",
+            "'v=spf1 include:spf.protection.outlook.com -all'",
+            "'MS=ms38850126'",
+            "cname: 'autodiscover.outlook.com'",
+            "name: 'selector1._domainkey'",
+            "name: 'selector2._domainkey'",
+            "'v=DMARC1; p=none; rua=mailto:marty@headwatersadvisorymn.com'",
+        ):
+            with self.subTest(record=needed):
+                self.assertIn(needed, self.src)
+
+    def test_website_points_at_the_static_web_app(self):
+        self.assertIn("targetResource: {\n      id: site.id", self.src)
+        self.assertIn("cname: site.properties.defaultHostname", self.src)
+
+    def test_dns_is_only_deployed_by_name(self):
+        src = read("scripts", "azure", "03-deploy.sh")
+        self.assertIn('if [ "$target" = dns ]; then', src)
+
+
 class TestWorkflow(unittest.TestCase):
     def setUp(self):
         self.src = read(".github", "workflows", "azure-static-web-apps.yml")

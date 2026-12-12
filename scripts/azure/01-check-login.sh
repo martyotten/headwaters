@@ -17,7 +17,7 @@ az bicep version 2>/dev/null || az bicep install
 
 step "Resource providers the scripts use"
 # A subscription must "register" a service before first use. Free, and only once.
-for ns in Microsoft.Web Microsoft.Consumption Microsoft.DocumentDB; do
+for ns in Microsoft.Web Microsoft.Consumption Microsoft.DocumentDB Microsoft.Network; do
   state=$(az provider show --namespace "$ns" --query registrationState -o tsv 2>/dev/null || echo Unknown)
   echo "$ns: $state"
   if [ "$state" != "Registered" ]; then
