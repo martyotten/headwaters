@@ -9,7 +9,7 @@ scripts in this repo. Everything uses free tiers; the expected bill is $0.
 | --- | --- | --- |
 | Resource group `rg-headwaters` | A folder for every Headwaters resource. Delete it and everything inside goes. | `scripts/azure/02-bootstrap.sh` |
 | Static Web App `swa-headwaters` (Free plan) | Hosts the pages worldwide with free HTTPS; later also runs the form and CRM functions. | `infra/main.bicep` |
-| Budget `headwaters-monthly` | Emails you when the subscription spends its first cent. Warns only; never stops anything. | `infra/budget.bicep` |
+| Budget `headwaters-monthly` | $2 a month; emails you if spend passes $1 (the planned Azure DNS cost is about $0.50). Warns only; never stops anything. | `infra/budget.bicep` |
 | Cosmos DB `cosmos-headwaters-…` (free tier) | The CRM's database: contacts, follow-ups, actions, resumes, applications, application events. Capped at the free 1,000 RU/s. | `infra/database.bicep` |
 | Function `/api/contact` | Receives the contact form and saves the lead to the CRM with a 7-day follow-up. | `api/src/lib/contact.js` |
 | Function `/api/crm/...` | The CRM page's API. Only the `owner` role gets in. | `api/src/lib/crm-api.js` |
@@ -30,7 +30,7 @@ and the [GitHub CLI](https://cli.github.com). Run everything from the repo root.
 ```bash
 az login                                   # opens a browser to sign in
 scripts/azure/01-check-login.sh            # right subscription? tools installed?
-scripts/azure/02-bootstrap.sh              # resource group + $1 budget alert
+scripts/azure/02-bootstrap.sh              # resource group + $2 budget alert
 scripts/azure/03-deploy.sh --preview       # what WOULD change (changes nothing)
 scripts/azure/03-deploy.sh --apply         # create the Static Web App and the database
 scripts/azure/04-connect-github.sh         # give GitHub Actions the deploy token

@@ -1,8 +1,10 @@
 // A monthly cost budget on the whole subscription, with email alerts.
 //
-// Budgets are free. This one is $1 a month and emails you as soon as actual
-// spend passes 1% of it (one cent), and again if Azure forecasts the month
-// will go over $1. A budget only warns; it never stops anything.
+// Budgets are free. This one is $2 a month. The only planned spend is Azure
+// DNS (about $0.50 a month), so it emails you if actual spend passes $1 (50%),
+// which would mean something unplanned is costing money, and again if Azure
+// forecasts the month will go over $2. A budget only warns; it never stops
+// anything.
 
 targetScope = 'subscription'
 
@@ -11,7 +13,7 @@ param budgetName string = 'headwaters-monthly'
 
 @description('Monthly budget in your billing currency.')
 @minValue(1)
-param amount int = 1
+param amount int = 2
 
 @description('Where the alerts go.')
 param contactEmail string
@@ -29,10 +31,10 @@ resource budget 'Microsoft.Consumption/budgets@2023-11-01' = {
       startDate: startDate
     }
     notifications: {
-      firstCent: {
+      overOneDollar: {
         enabled: true
         operator: 'GreaterThan'
-        threshold: 1
+        threshold: 50
         thresholdType: 'Actual'
         contactEmails: [
           contactEmail

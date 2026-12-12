@@ -63,11 +63,11 @@ class TestInfra(unittest.TestCase):
         loc = re.search(r'LOCATION="([^"]+)"', cfg).group(1)
         self.assertIn(f"param location = '{loc}'", params)
 
-    def test_budget_alerts_at_first_cent(self):
+    def test_budget_alerts_past_planned_dns_cost(self):
         src = read("infra", "budget.bicep")
         self.assertIn("targetScope = 'subscription'", src)
-        self.assertRegex(src, r"param amount int = 1\b")
-        self.assertRegex(src, r"threshold: 1\s+thresholdType: 'Actual'")
+        self.assertRegex(src, r"param amount int = 2\b")
+        self.assertRegex(src, r"threshold: 50\s+thresholdType: 'Actual'")
 
     def test_no_secrets_in_infra_or_scripts(self):
         pattern = re.compile(r"(AccountKey=|sb_secret_[A-Za-z0-9]{8,}|apiKey\s*[:=]\s*['\"][A-Za-z0-9]|-----BEGIN)")
