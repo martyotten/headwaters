@@ -36,6 +36,11 @@ function parseFilters(collection, query) {
 }
 
 async function readBody(request) {
+  // Only JSON requests: a cross-site HTML form can't send this content type,
+  // so another site can't make a signed-in browser write to the CRM.
+  if (!(request.headers.get("content-type") || "").toLowerCase().startsWith("application/json")) {
+    return { error: problem(415, "Send JSON (Content-Type: application/json).") };
+  }
   const text = await request.text();
   if (Buffer.byteLength(text || "") > MAX_BODY_BYTES) return { error: problem(413, "Request too large.") };
   try {

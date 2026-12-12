@@ -121,3 +121,12 @@ test("without database settings the API says it isn't connected", async () => {
   const res = await handleCrm(req("GET", "contacts"), quiet, { env: {} });
   assert.strictEqual(res.status, 503);
 });
+
+test("writes must be JSON, so a cross-site form post can't create records", async () => {
+  const store = memoryStore();
+  const r = req("POST", "contacts", null, { body: '{"name":"pwn","notes":"="}' });
+  r.headers.set("content-type", "text/plain");
+  const res = await handleCrm(r, quiet, { store, now: NOW });
+  assert.strictEqual(res.status, 415);
+  assert.deepStrictEqual(store.data, {});
+});
