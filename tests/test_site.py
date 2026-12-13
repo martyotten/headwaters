@@ -283,14 +283,20 @@ class TestPositioning(unittest.TestCase):
 
     def test_required_sections_exist(self):
         ids = parse("index.html").ids
-        for section in ("services", "how", "results", "about", "faq", "contact"):
+        for section in ("services", "how", "results", "about", "contact"):
             with self.subTest(section=section):
                 self.assertIn(section, ids)
 
-    def test_faq_uses_native_disclosure(self):
+    def test_faq_section_is_gone(self):
         p = parse("index.html")
-        self.assertGreaterEqual(len(p.find("details")), 7)
-        self.assertEqual(len(p.find("details")), len(p.find("summary")))
+        self.assertNotIn("faq", p.ids)
+        self.assertFalse(p.find("details"))
+        for name in PAGES:
+            with open(os.path.join(ROOT, name), encoding="utf-8") as f:
+                html = f.read()
+            with self.subTest(page=name):
+                self.assertNotIn("#faq", html)
+                self.assertNotIn("Common questions", html)
 
     def test_comparison_table_has_caption_and_headers(self):
         with open(os.path.join(ROOT, "index.html"), encoding="utf-8") as f:

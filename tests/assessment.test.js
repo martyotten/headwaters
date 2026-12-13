@@ -146,8 +146,10 @@ test("bad submissions are refused and save nothing", async () => {
   }
 });
 
-test("unreadable JSON and oversized bodies are refused", async () => {
+test("unreadable JSON, non-object bodies and oversized bodies are refused", async () => {
   assert.strictEqual((await handleAssessment(post(null, "{not json"), quiet, { env: ENV, store: memoryStore() })).status, 400);
+  assert.strictEqual((await handleAssessment(post(null, "[]"), quiet, { env: ENV, store: memoryStore() })).status, 400);
+  assert.strictEqual((await handleAssessment(post(null, "null"), quiet, { env: ENV, store: memoryStore() })).status, 400);
   assert.strictEqual((await handleAssessment(post(null, "x".repeat(25000)), quiet, { env: ENV, store: memoryStore() })).status, 413);
 });
 
