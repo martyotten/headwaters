@@ -32,7 +32,7 @@ Most of groups 1 to 3 exist as a prototype on this branch; each task means "make
 
 - [x] 5.1 Run `python -m unittest discover -s tests -v` and `node --test tests/*.test.js` (after `npm ci --prefix api`)
 - [x] 5.2 Build with `scripts/build-site.sh`, render locally, and screenshot the homepage and each assessment state on desktop and phone; run axe-core in each state
-- [ ] 5.3 Run `/code-review` and `/security-review` on the branch and fix findings
+- [x] 5.3 Run `/code-review` and `/security-review` on the branch and fix findings
 - [ ] 5.4 Open the PR with review results and the skills log; Marty merges
 
 ## Workflow follow-up
