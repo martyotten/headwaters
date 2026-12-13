@@ -5,6 +5,7 @@ Run from the repo root:  python3 -m unittest discover -s tests -v
 import os
 import re
 import struct
+import subprocess
 import unittest
 from html.parser import HTMLParser
 from urllib.parse import urlparse
@@ -392,7 +393,7 @@ class TestAssessmentPage(unittest.TestCase):
                 self.assertIn('href="ai-readiness.html"', header)
 
     def test_loads_the_shared_model_and_page_script(self):
-        srcs = [a.get("src") for a in parse("ai-readiness.html").find("script") if a.get("src")]
+        srcs = [urlparse(a["src"]).path for a in parse("ai-readiness.html").find("script") if a.get("src")]
         self.assertIn("assessment-model.js", srcs)
         self.assertIn("ai-readiness.js", srcs)
         self.assertLess(srcs.index("assessment-model.js"), srcs.index("ai-readiness.js"))
@@ -412,10 +413,10 @@ class TestAssessmentPage(unittest.TestCase):
         self.assertNotIn("innerHTML", js)
 
     def test_build_ships_the_model_as_a_real_file(self):
-        with open(os.path.join(ROOT, "scripts", "build-site.sh"), encoding="utf-8") as f:
-            build = f.read()
-        self.assertIn("./*.js", build)
-        self.assertTrue(os.path.isfile(os.path.join(ROOT, "assessment-model.js")))
+        subprocess.run([os.path.join(ROOT, "scripts", "build-site.sh")], check=True, capture_output=True)
+        built = os.path.join(ROOT, "dist", "assessment-model.js")
+        self.assertTrue(os.path.isfile(built))
+        self.assertFalse(os.path.islink(built), "dist/ must hold a copy, not the repo's link")
 
 
 if __name__ == "__main__":

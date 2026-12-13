@@ -1,7 +1,8 @@
 // Saves a website lead to the CRM in Cosmos DB:
-//   - finds the contact by email, or creates one tagged "website lead"
-//   - logs the message on the contact's actions log
-//   - adds a follow-up due 7 days after the submission (Minnesota time)
+//   - finds the contact by email, or creates one with the lead's tags
+//   - logs the submission on the contact's actions log
+//   - adds a follow-up due some days after the submission (Minnesota time)
+// Contact form defaults: tag "website lead", a 7-day follow-up.
 // Records go to the CRM owner named by the CRM_OWNER_EMAIL setting.
 // The contact form uses the defaults; other sources (the AI readiness
 // assessment) pass options for an extra tag, the log text and the follow-up.

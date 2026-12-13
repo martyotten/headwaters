@@ -23,7 +23,7 @@ The site is static HTML/CSS/JS at the repo root, copied into `dist/` by `scripts
 - **Generalize `saveLead` with an options object** (tags, log text, follow-up title and days) whose defaults are exactly today's contact-form values, instead of a second copy of the lead logic. A regression test pins the contact form's tag, text, title and 7-day follow-up.
 - **JSON-only endpoint with the contact form's protections** (20 KB cap, honeypot, strict validation, server-side re-scoring, CRM owner partition). No no-JS fallback: the assessment itself needs JavaScript, and the page says so in a `<noscript>` message with Marty's email.
 - **DOM built with `createElement`/`textContent`, never `innerHTML`.** A test fails if `innerHTML` appears in the page script.
-- **Remember the report request for the browser session (sessionStorage)** so "Start over" doesn't ask for details again. No cookies; disclosed in the privacy notice.
+- **Remember the report request in page memory only** (no cookies or browser storage), and only after the save succeeded, so "Start over" shows the report again and re-sends the new answers, while a failed save asks again next time. Disclosed in the privacy notice. Page scripts carry a `?v=` query so a cached old model can't send answers the new server rejects; bump it when the questions change.
 - **Header:** replacing FAQ with "AI readiness" keeps five links but makes them wider. Move the phone-menu breakpoint (CSS and the `matchMedia` in `site.js` together) to the smallest width where the header fits on one line, measured by rendering at 1024–1280 px; tighten link spacing just above it. Final value is set during apply by measurement (the prototype used 1080 px with six links).
 
 ## Risks / Trade-offs

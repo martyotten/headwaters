@@ -76,7 +76,7 @@ section{padding:120px 0}
 .foot-bottom nav{display:flex;gap:24px}
 
 /* Just above the phone-menu breakpoint (1000px, measured), tighten the header so its links stay on one line. */
-@media (min-width:1001px) and (max-width:1240px){
+@media (min-width:1000.02px) and (max-width:1240px){
   .menu{gap:18px;font-size:15px}
   .menu a{white-space:nowrap}
   .logo{font-size:18px;white-space:nowrap}
@@ -84,8 +84,6 @@ section{padding:120px 0}
 @media (max-width:1000px){
   .foot-main{grid-template-columns:1fr 1fr;gap:40px}
   .foot-brand{grid-column:1/-1}
-}
-@media (max-width:1000px){
   .js .menu-toggle{display:inline-flex}
   .js .menu{position:absolute;top:100%;left:0;right:0;flex-direction:column;align-items:stretch;gap:0;background:var(--paper);border-bottom:1px solid var(--rule);padding:8px 24px 24px;box-shadow:0 24px 40px rgba(23,37,44,.12);display:none}
   .js .menu.open{display:flex}

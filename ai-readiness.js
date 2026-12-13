@@ -11,7 +11,11 @@
 
   var answers = {};
   var step = 0;
-  var SENT_KEY = "hw-assessment-report";
+  // Details given for the full report, kept in memory only (never stored), so
+  // a retake in the same visit shows the report and sends the new answers.
+  var visitor = null;
+  // Same check as the server (api/src/lib/assessment.js).
+  var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
   function el(tag, attrs, text) {
     var node = document.createElement(tag);
@@ -177,11 +181,17 @@
       rep.appendChild(art);
     });
 
-    // Someone who already asked for a report this visit doesn't have to again.
-    var unlocked = false;
-    try { unlocked = sessionStorage.getItem(SENT_KEY) === "1"; } catch (e) { /* storage blocked */ }
-    $("unlock").hidden = unlocked;
-    $("report").hidden = !unlocked;
+    status.hidden = true;
+    $("report-note").textContent = "";
+    if (visitor) {
+      // Already asked for a report this visit: show it and send the new answers.
+      $("unlock").hidden = true;
+      $("report").hidden = false;
+      send(visitor);
+    } else {
+      $("unlock").hidden = false;
+      $("report").hidden = true;
+    }
   }
 
   // ---- Full report ----
@@ -196,57 +206,67 @@
   }
 
   function reveal(message) {
-    try { sessionStorage.setItem(SENT_KEY, "1"); } catch (e) { /* storage blocked */ }
     $("unlock").hidden = true;
     $("report").hidden = false;
-    var title = $("report-title");
-    title.textContent = "Your full report";
-    var note = $("report-note");
-    if (!note) {
-      note = el("p", { "class": "muted", id: "report-note", role: "status" });
-      title.parentNode.insertBefore(note, title.nextSibling);
-    }
-    note.textContent = message || "";
-    title.focus();
+    status.hidden = true;
+    $("report-note").textContent = message;
+    $("report-title").focus();
+  }
+
+  // Posts the visitor's details and answers. Resolves to "ok", "invalid"
+  // (the server refused the details; data.message says why) or "failed".
+  function send(details) {
+    return fetch("/api/assessment", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify({
+        name: details.name,
+        email: details.email,
+        organization: details.organization,
+        answers: answers,
+        "bot-field": details.bot
+      })
+    })
+      .then(function (res) {
+        return res.json().catch(function () { return {}; }).then(function (data) {
+          if (res.status === 400) return { result: "invalid", message: data.message };
+          return { result: res.ok && data.ok ? "ok" : "failed", message: data.message };
+        });
+      })
+      .catch(function () { return { result: "failed" }; });
   }
 
   form.addEventListener("submit", function (e) {
     e.preventDefault();
-    var name = form.elements.name.value.trim();
-    var email = form.elements.email.value.trim();
-    if (!name || !email || !form.elements.email.checkValidity()) {
-      say(!name ? "Please enter your name." : "Please enter a valid email address.", false);
-      (!name ? form.elements.name : form.elements.email).focus();
+    var details = {
+      name: form.elements.name.value.trim(),
+      email: form.elements.email.value.trim(),
+      organization: form.elements.organization.value.trim(),
+      bot: form.elements["bot-field"].value
+    };
+    if (!details.name || !EMAIL_RE.test(details.email)) {
+      say(!details.name ? "Please enter your name." : "Please enter a valid email address.", false);
+      (!details.name ? form.elements.name : form.elements.email).focus();
       return;
     }
     var button = form.querySelector('button[type="submit"]');
     button.disabled = true;
     say("Saving…", true);
-    fetch("/api/assessment", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Accept: "application/json" },
-      body: JSON.stringify({
-        name: name,
-        email: email,
-        organization: form.elements.organization.value.trim(),
-        answers: answers,
-        "bot-field": form.elements["bot-field"].value
-      })
-    })
-      .then(function (res) {
-        return res.json().catch(function () { return {}; }).then(function (data) {
-          if (res.status === 400) { say(data.message || "Please check the form.", false); return; }
-          reveal(res.ok && data.ok ? data.message : FALLBACK);
-        });
-      })
-      .catch(function () { reveal(FALLBACK); })
-      .then(function () { button.disabled = false; });
+    send(details).then(function (r) {
+      button.disabled = false;
+      if (r.result === "invalid") { say(r.message || "Please check the form.", false); return; }
+      // Remember the details only once they were saved, so a failed save
+      // asks again next time instead of silently losing the lead.
+      if (r.result === "ok") visitor = details;
+      reveal(r.result === "ok" ? r.message : FALLBACK);
+    });
   });
 
   $("print").addEventListener("click", function () { window.print(); });
 
   $("restart").addEventListener("click", function () {
     answers = {};
+    $("report-note").textContent = "";
     step = 0;
     show("intro");
     focusTop("intro-title");
