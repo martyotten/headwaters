@@ -12,6 +12,7 @@ scripts in this repo. Everything uses free tiers; the expected bill is $0.
 | Budget `headwaters-monthly` | $2 a month; emails you if actual spend passes $1. Warns only; never stops anything. | `infra/budget.bicep` |
 | Cosmos DB `cosmos-headwaters-…` (free tier) | The CRM's database: contacts, follow-ups, actions, resumes, applications, application events. Capped at the free 1,000 RU/s. | `infra/database.bicep` |
 | Function `/api/contact` | Receives the contact form and saves the lead to the CRM with a 7-day follow-up. | `api/src/lib/contact.js` |
+| Function `/api/assessment` | Receives an AI readiness assessment when a visitor asks for the full report, re-scores the answers, and saves the lead to the CRM (tag "AI assessment") with a 3-day follow-up. | `api/src/lib/assessment.js`, model in `api/src/lib/assessment-model.js` (the root `assessment-model.js` is a link to it, copied into the site by `scripts/build-site.sh`) |
 | Function `/api/crm/...` | The CRM page's API. Only the `owner` role gets in. | `api/src/lib/crm-api.js` |
 | App settings | The functions' private settings (database address and key, owner email), stored encrypted in Azure. | `scripts/azure/05-app-settings.sh` |
 | Sign-in | Microsoft sign-in built into Static Web Apps; the `owner` role is given by invitation. | `staticwebapp.config.json`, `scripts/azure/06-invite-owner.sh` |

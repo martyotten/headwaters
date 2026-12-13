@@ -10,7 +10,7 @@ from html.parser import HTMLParser
 from urllib.parse import urlparse
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-PAGES = ["index.html", "privacy.html"]
+PAGES = ["index.html", "privacy.html", "ai-readiness.html"]
 SITE_URL = "https://headwatersadvisorymn.com/"
 VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link",
         "meta", "source", "track", "wbr"}
@@ -367,6 +367,49 @@ class TestPrivacyNotice(unittest.TestCase):
         self.assertIn("Microsoft Bookings", text)
         self.assertIn("Cosmos DB", text)
         self.assertNotIn("Supabase", text)
+
+    def test_covers_the_assessment(self):
+        with open(os.path.join(ROOT, "privacy.html"), encoding="utf-8") as f:
+            article = re.search(r"<article>.*?</article>", f.read(), flags=re.S).group(0)
+        self.assertIn("AI readiness assessment", article)
+        self.assertIn("answers", article)
+
+
+class TestAssessmentPage(unittest.TestCase):
+    """The AI readiness assessment (ai-readiness.html, /api/assessment)."""
+
+    def test_every_page_links_to_it_in_the_header(self):
+        for name in PAGES:
+            with open(os.path.join(ROOT, name), encoding="utf-8") as f:
+                header = re.search(r"<header\b.*?</header>", f.read(), flags=re.S).group(0)
+            with self.subTest(page=name):
+                self.assertIn('href="ai-readiness.html"', header)
+
+    def test_loads_the_shared_model_and_page_script(self):
+        srcs = [a.get("src") for a in parse("ai-readiness.html").find("script") if a.get("src")]
+        self.assertIn("assessment-model.js", srcs)
+        self.assertIn("ai-readiness.js", srcs)
+        self.assertLess(srcs.index("assessment-model.js"), srcs.index("ai-readiness.js"))
+
+    def test_report_form_has_honeypot_status_and_privacy_link(self):
+        p = parse("ai-readiness.html")
+        self.assertTrue(p.find("input", name="bot-field"))
+        self.assertEqual(p.find("p", id="report-status")[0].get("role"), "status")
+        self.assertTrue(p.find("a", href="privacy.html"))
+        email = p.find("input", name="email")[0]
+        self.assertEqual(email.get("type"), "email")
+
+    def test_script_posts_to_the_assessment_function_only(self):
+        with open(os.path.join(ROOT, "ai-readiness.js"), encoding="utf-8") as f:
+            js = f.read()
+        self.assertEqual(re.findall(r'fetch\("([^"]+)"', js), ["/api/assessment"])
+        self.assertNotIn("innerHTML", js)
+
+    def test_build_ships_the_model_as_a_real_file(self):
+        with open(os.path.join(ROOT, "scripts", "build-site.sh"), encoding="utf-8") as f:
+            build = f.read()
+        self.assertIn("./*.js", build)
+        self.assertTrue(os.path.isfile(os.path.join(ROOT, "assessment-model.js")))
 
 
 if __name__ == "__main__":

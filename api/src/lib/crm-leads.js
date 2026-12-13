@@ -1,8 +1,10 @@
-// Saves a website contact-form submission to the CRM in Cosmos DB:
+// Saves a website lead to the CRM in Cosmos DB:
 //   - finds the contact by email, or creates one tagged "website lead"
 //   - logs the message on the contact's actions log
 //   - adds a follow-up due 7 days after the submission (Minnesota time)
 // Records go to the CRM owner named by the CRM_OWNER_EMAIL setting.
+// The contact form uses the defaults; other sources (the AI readiness
+// assessment) pass options for an extra tag, the log text and the follow-up.
 "use strict";
 
 const crypto = require("node:crypto");
@@ -22,7 +24,15 @@ function dayAfter(when, days) {
   return new Date(Date.UTC(y, m - 1, dd + days)).toISOString().slice(0, 10);
 }
 
-async function saveLead(fields, store, ownerEmail, now = new Date()) {
+const CONTACT_FORM = {
+  tags: ["website lead"],
+  summary: (message) => "Website contact form" + (message ? ":\n" + message : ""),
+  followUpTitle: "Follow up on website inquiry",
+  followUpDays: FOLLOW_UP_DAYS,
+};
+
+async function saveLead(fields, store, ownerEmail, now = new Date(), options = {}) {
+  const opts = { ...CONTACT_FORM, ...options };
   const owner = ownerEmail.trim().toLowerCase();
   const name = clean(fields.name, 200);
   const email = (clean(fields.email, 320) || "").toLowerCase() || null;
@@ -37,7 +47,9 @@ async function saveLead(fields, store, ownerEmail, now = new Date()) {
     const next = { ...contact };
     if (phone && !next.phone) next.phone = phone;
     if (company && !next.company) next.company = company;
-    if (!(next.tags || []).includes("website lead")) next.tags = (next.tags || []).concat("website lead");
+    for (const tag of opts.tags) {
+      if (!(next.tags || []).includes(tag)) next.tags = (next.tags || []).concat(tag);
+    }
     if (JSON.stringify(next) !== JSON.stringify(contact)) {
       next.updated_at = stamp;
       contact = await store.put("contacts", next);
@@ -45,18 +57,18 @@ async function saveLead(fields, store, ownerEmail, now = new Date()) {
   } else {
     contact = await store.put("contacts", {
       id: crypto.randomUUID(), owner_id: owner, name: name || email, company, title: null,
-      email, phone, tags: ["website lead"], notes: null, created_at: stamp, updated_at: stamp,
+      email, phone, tags: opts.tags.slice(), notes: null, created_at: stamp, updated_at: stamp,
     });
   }
 
   await store.put("actions", {
     id: crypto.randomUUID(), owner_id: owner, contact_id: contact.id, kind: "email",
-    happened_on: dayAfter(now, 0), summary: "Website contact form" + (message ? ":\n" + message : ""),
+    happened_on: dayAfter(now, 0), summary: opts.summary(message),
     created_at: stamp,
   });
-  const due = dayAfter(now, FOLLOW_UP_DAYS);
+  const due = dayAfter(now, opts.followUpDays);
   await store.put("followups", {
-    id: crypto.randomUUID(), owner_id: owner, contact_id: contact.id, title: "Follow up on website inquiry",
+    id: crypto.randomUUID(), owner_id: owner, contact_id: contact.id, title: opts.followUpTitle,
     due_on: due, done: false, done_at: null, created_at: stamp,
   });
   return { contact_id: contact.id, due_on: due };
