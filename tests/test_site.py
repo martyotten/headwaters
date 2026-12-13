@@ -5,12 +5,13 @@ Run from the repo root:  python3 -m unittest discover -s tests -v
 import os
 import re
 import struct
+import subprocess
 import unittest
 from html.parser import HTMLParser
 from urllib.parse import urlparse
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-PAGES = ["index.html", "privacy.html"]
+PAGES = ["index.html", "privacy.html", "ai-readiness.html"]
 SITE_URL = "https://headwatersadvisorymn.com/"
 VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link",
         "meta", "source", "track", "wbr"}
@@ -283,14 +284,20 @@ class TestPositioning(unittest.TestCase):
 
     def test_required_sections_exist(self):
         ids = parse("index.html").ids
-        for section in ("services", "how", "results", "about", "faq", "contact"):
+        for section in ("services", "how", "results", "about", "contact"):
             with self.subTest(section=section):
                 self.assertIn(section, ids)
 
-    def test_faq_uses_native_disclosure(self):
+    def test_faq_section_is_gone(self):
         p = parse("index.html")
-        self.assertGreaterEqual(len(p.find("details")), 7)
-        self.assertEqual(len(p.find("details")), len(p.find("summary")))
+        self.assertNotIn("faq", p.ids)
+        self.assertFalse(p.find("details"))
+        for name in PAGES:
+            with open(os.path.join(ROOT, name), encoding="utf-8") as f:
+                html = f.read()
+            with self.subTest(page=name):
+                self.assertNotIn("#faq", html)
+                self.assertNotIn("Common questions", html)
 
     def test_comparison_table_has_caption_and_headers(self):
         with open(os.path.join(ROOT, "index.html"), encoding="utf-8") as f:
@@ -367,6 +374,49 @@ class TestPrivacyNotice(unittest.TestCase):
         self.assertIn("Microsoft Bookings", text)
         self.assertIn("Cosmos DB", text)
         self.assertNotIn("Supabase", text)
+
+    def test_covers_the_assessment(self):
+        with open(os.path.join(ROOT, "privacy.html"), encoding="utf-8") as f:
+            article = re.search(r"<article>.*?</article>", f.read(), flags=re.S).group(0)
+        self.assertIn("AI readiness assessment", article)
+        self.assertIn("answers", article)
+
+
+class TestAssessmentPage(unittest.TestCase):
+    """The AI readiness assessment (ai-readiness.html, /api/assessment)."""
+
+    def test_every_page_links_to_it_in_the_header(self):
+        for name in PAGES:
+            with open(os.path.join(ROOT, name), encoding="utf-8") as f:
+                header = re.search(r"<header\b.*?</header>", f.read(), flags=re.S).group(0)
+            with self.subTest(page=name):
+                self.assertIn('href="ai-readiness.html"', header)
+
+    def test_loads_the_shared_model_and_page_script(self):
+        srcs = [urlparse(a["src"]).path for a in parse("ai-readiness.html").find("script") if a.get("src")]
+        self.assertIn("assessment-model.js", srcs)
+        self.assertIn("ai-readiness.js", srcs)
+        self.assertLess(srcs.index("assessment-model.js"), srcs.index("ai-readiness.js"))
+
+    def test_report_form_has_honeypot_status_and_privacy_link(self):
+        p = parse("ai-readiness.html")
+        self.assertTrue(p.find("input", name="bot-field"))
+        self.assertEqual(p.find("p", id="report-status")[0].get("role"), "status")
+        self.assertTrue(p.find("a", href="privacy.html"))
+        email = p.find("input", name="email")[0]
+        self.assertEqual(email.get("type"), "email")
+
+    def test_script_posts_to_the_assessment_function_only(self):
+        with open(os.path.join(ROOT, "ai-readiness.js"), encoding="utf-8") as f:
+            js = f.read()
+        self.assertEqual(re.findall(r'fetch\("([^"]+)"', js), ["/api/assessment"])
+        self.assertNotIn("innerHTML", js)
+
+    def test_build_ships_the_model_as_a_real_file(self):
+        subprocess.run([os.path.join(ROOT, "scripts", "build-site.sh")], check=True, capture_output=True)
+        built = os.path.join(ROOT, "dist", "assessment-model.js")
+        self.assertTrue(os.path.isfile(built))
+        self.assertFalse(os.path.islink(built), "dist/ must hold a copy, not the repo's link")
 
 
 if __name__ == "__main__":

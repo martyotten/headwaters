@@ -145,18 +145,6 @@
 .ind ul{list-style:none;margin:0;padding:0;color:var(--muted)}
 .ind li{padding:12px 0;border-bottom:1px solid var(--rule)}
 
-/* FAQ: native disclosure, no script. */
-.faq{display:grid;grid-template-columns:.8fr 1.2fr;gap:80px;align-items:start}
-.qs details{border-top:1px solid var(--rule)}
-.qs details:last-child{border-bottom:1px solid var(--rule)}
-.qs summary{cursor:pointer;list-style:none;position:relative;padding:22px 48px 22px 0;font-family:var(--font);font-size:20px;font-weight:600;line-height:1.3;color:var(--ink)}
-.qs summary::-webkit-details-marker{display:none}
-.qs summary::after{content:"+";position:absolute;right:8px;top:18px;font-family:var(--font);font-size:28px;font-weight:400;color:var(--stone)}
-.qs details[open] summary::after{content:"\2212"}
-.qs summary:hover{color:var(--stone-dark)}
-.qs summary:focus-visible{outline:2px solid var(--stone);outline-offset:4px}
-.qs details p{padding:0 48px 24px 0;color:var(--muted)}
-
 /* Contact: book a call first, the form as the alternative. */
 .contact{display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:start}
 .contact .lead{margin-top:24px}
@@ -182,7 +170,7 @@ form .btn{justify-content:center}
 .reach a:hover{color:var(--stone-light)}
 
 @media (max-width:1000px){
- .hero-grid,.head,.how,.contact,.who,.about,.faq{grid-template-columns:1fr;gap:40px}
+ .hero-grid,.head,.how,.contact,.who,.about{grid-template-columns:1fr;gap:40px}
  .how .intro,.portrait{position:static}
  .portrait{max-width:320px}
  .map{max-width:520px;margin:0 auto}
@@ -229,7 +217,7 @@ Headwaters Advisory Group
 <a href="#how">How it works</a>
 <a href="#results">Results</a>
 <a href="#about">About Marty</a>
-<a href="#faq">FAQ</a>
+<a href="ai-readiness.html">AI readiness</a>
 </nav>
 <a class="btn btn-primary book" href="https://bookings.cloud.microsoft/bookwithme/user/9eb99f2af873428383eaea66415792fe@headwatersadvisorymn.com?anonymous&amp;ismsaljsauthenabled&amp;ep=plink" target="_blank" rel="noopener">Book a call<span class="sr-only"> (opens Microsoft Bookings in a new tab)</span></a>
 </div>
@@ -494,24 +482,6 @@ Headwaters Advisory Group
 </div>
 </section>
 
-<section id="faq">
-<div class="wrap faq">
-<div>
-<p class="eyebrow">FAQ</p>
-<h2 class="h2">Common questions</h2>
-</div>
-<div class="qs">
-<details><summary>What is fractional technology leadership?</summary><p>An experienced technology executive, in the role many companies call a CIO or CTO, who leads your technology part-time for a monthly fee, with the same accountability as a full-time hire.</p></details>
-<details><summary>How much time will you spend with us?</summary><p>Usually 2 to 4 days a month, set by what you need. It can scale up for a big program and down once things are steady.</p></details>
-<details><summary>How is this different from our MSP?</summary><p>Your MSP keeps systems running. A fractional technology leader decides where technology should go, sets the budget, and holds the MSP and other vendors to account.</p></details>
-<details><summary>We already have an IT manager. Do we still need this?</summary><p>Often, yes. I work alongside your IT leader, take on strategy and board work, and coach them to grow into a bigger role.</p></details>
-<details><summary>Do you work on-site?</summary><p>On-site in the Twin Cities, and a mix of remote work and planned visits elsewhere.</p></details>
-<details><summary>What does it cost?</summary><p>A flat monthly fee based on the time you need, agreed up front. I'll give you a number after our first call.</p></details>
-<details><summary>How do we end it?</summary><p>With 30 days' notice after the minimum term. The goal is a team that doesn't need me.</p></details>
-</div>
-</div>
-</section>
-
 <section id="contact" class="dark">
 <div class="wrap contact">
 <div>
@@ -565,7 +535,6 @@ Headwaters Advisory Group
 <li><a href="#results">Results</a></li>
 <li><a href="#about">About Marty</a></li>
 <li><a href="#industries">Industries</a></li>
-<li><a href="#faq">FAQ</a></li>
 </ul>
 </div>
 <div class="foot-col">
@@ -576,6 +545,7 @@ Headwaters Advisory Group
 <li><a href="#services">Interim technology leadership</a></li>
 <li><a href="#compare">Why fractional leadership</a></li>
 <li><a href="#teams">Project to product</a></li>
+<li><a href="ai-readiness.html">AI readiness assessment</a></li>
 </ul>
 </div>
 <div class="foot-col">

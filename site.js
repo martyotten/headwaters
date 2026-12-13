@@ -22,7 +22,7 @@
       toggle.focus();
     }
   });
-  window.matchMedia("(min-width: 901px)").addEventListener("change", function (mq) {
+  window.matchMedia("(min-width: 1000.02px)").addEventListener("change", function (mq) {
     if (mq.matches) setOpen(false);
   });
 })();
