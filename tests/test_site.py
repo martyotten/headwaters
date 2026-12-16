@@ -418,6 +418,43 @@ class TestAssessmentPage(unittest.TestCase):
         self.assertTrue(os.path.isfile(built))
         self.assertFalse(os.path.islink(built), "dist/ must hold a copy, not the repo's link")
 
+AI_SDK = "https://js.monitor.azure.com/scripts/b/ai.3.4.8.gbl.min.js"
+
+
+class TestAnalytics(unittest.TestCase):
+    def test_public_pages_load_the_sdk_then_analytics(self):
+        for name in PAGES:
+            srcs = [a["src"] for a in parse(name).find("script") if a.get("src")]
+            with self.subTest(page=name):
+                self.assertIn(AI_SDK, srcs)
+                self.assertIn("analytics.js", srcs)
+                self.assertLess(srcs.index(AI_SDK), srcs.index("analytics.js"))
+                for a in parse(name).find("script"):
+                    if a.get("src") in (AI_SDK, "analytics.js"):
+                        self.assertIn("defer", a)
+
+    def test_private_pages_have_no_analytics(self):
+        for name in ("403.html", os.path.join("crm", "index.html")):
+            with open(os.path.join(ROOT, name), encoding="utf-8") as f:
+                html = f.read()
+            with self.subTest(page=name):
+                self.assertNotIn("analytics.js", html)
+                self.assertNotIn("js.monitor.azure.com", html)
+
+    def test_cookieless_and_page_views_only(self):
+        with open(os.path.join(ROOT, "analytics.js"), encoding="utf-8") as f:
+            js = f.read()
+        self.assertIn("InstrumentationKey=", js)
+        self.assertIn("disableCookiesUsage: true", js)
+        self.assertIn("isStorageUseDisabled: true", js)
+        self.assertIn("enableSessionStorageBuffer: false", js)
+        self.assertIn("trackPageView()", js)
+
+    def test_privacy_notice_discloses_it(self):
+        text = page_text("privacy.html")
+        self.assertIn("Application Insights", text)
+        self.assertNotIn("We don't use analytics", text)
+
 
 if __name__ == "__main__":
     unittest.main()

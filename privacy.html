@@ -27,6 +27,8 @@ article ul{padding-left:20px}
 @media (max-width:640px){.page-hero{padding:56px 0 48px}main .body{padding-top:48px;padding-bottom:80px}}
 </style>
 <script src="site.js" defer></script>
+<script src="https://js.monitor.azure.com/scripts/b/ai.3.4.8.gbl.min.js" defer></script>
+<script src="analytics.js" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -65,7 +67,7 @@ Headwaters Advisory Group
 <p>When you use our contact form or email us, we receive what you provide: your name, email address, phone number and organization (if you include them), and your message.</p>
 <p>When you take our AI readiness assessment, your answers are scored in your browser and are not sent to us. If you ask for the full report, we receive your name, email address, organization (if you include it), your answers and your scores. If you retake the assessment during the same visit, the page sends your new answers and scores too. Nothing is stored in your browser.</p>
 <p>When you book a call, we receive the name, email address and any notes you enter on the booking page, and the time you choose.</p>
-<p>We don't use analytics, advertising trackers, or cookies of our own on this site.</p>
+<p>We count visits with Microsoft Azure Application Insights, so we know which pages are read, how fast they load and whether anything breaks. It records the page, the time, how long it took to load, your browser and device type, and your approximate location (city or region), worked out from your IP address, which isn't stored. It sets no cookies and stores nothing in your browser, so it can't recognize you from one visit to the next. We don't use advertising trackers or cookies of our own.</p>
 
 <h2>How we use it</h2>
 <ul>
@@ -82,6 +84,7 @@ Headwaters Advisory Group
 <li><strong>Microsoft Azure</strong> hosts the site and runs the code that receives contact form and assessment submissions and passes them to our contact database.</li>
 <li><strong>Azure Cosmos DB</strong>, also from Microsoft, hosts our private contact database, where form submissions are saved so we can follow up.</li>
 <li><strong>Microsoft Bookings</strong> runs our booking page. It receives the details you enter when you book a call and sends the meeting invitation. Microsoft handles that information under its own privacy statement.</li>
+<li><strong>Azure Application Insights</strong>, also from Microsoft, receives the visit information described above and keeps it for 30 days.</li>
 <li><strong>Google Fonts</strong> serves the typefaces on these pages. Your browser requests them from Google, which receives standard technical information such as your IP address.</li>
 </ul>
 <p>Like most web hosts, these providers may keep basic server logs, such as IP address, browser type, and pages requested, for security and reliability.</p>
