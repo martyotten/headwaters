@@ -109,3 +109,7 @@ az staticwebapp appsettings list -n swa-headwaters -g rg-headwaters --query 'pro
 ## Still to come
 
 - Retiring the old Netlify site and Supabase project once the domain is on Azure.
+
+Note (2026-12-19): the Netlify project was unlinked from this GitHub repo, so
+Netlify no longer builds or comments on pull requests. Netlify still holds the
+domain's DNS and mail records; leave those in place until they are moved.
